@@ -102,7 +102,7 @@ Run tests and create a VSIX from this directory:
 
 ```sh
 npm test
-npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links
+npx @vscode/vsce package
 ```
 
 The status icon font is included in the repository. To rebuild it after changing icon sources, install Python `fonttools` and run:
@@ -112,3 +112,7 @@ python3 scripts/build-icons.py
 ```
 
 Runtime translations use keys in `src/locales/en.json` and `src/locales/ru.json`. To add a language, create a catalog with the same keys and placeholders, register it in `src/i18n.js`, and add `package.nls.<language>.json` for extension metadata. Tests check catalog keys and placeholders.
+
+## Migrating from the local preview
+
+Version 0.4.0 uses the publisher ID `kakyhac.ai-quota-monitor`. If you installed the earlier `local-quota-tools.ai-quota-monitor` preview, disable or uninstall it before installing the new extension to avoid duplicate indicators. Existing settings retain the same keys, but saved snapshots, manually entered quotas, notification history, and status-bar selections belong to the previous extension and must be recreated as needed.
