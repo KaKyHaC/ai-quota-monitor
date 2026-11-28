@@ -1,0 +1,43 @@
+{
+  "name": "ai-quota-monitor",
+  "displayName": "AI Quotas",
+  "description": "Квоты Codex и Antigravity и дневной бюджет в одной панели.",
+  "version": "0.3.0",
+  "publisher": "local-quota-tools",
+  "private": true,
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "extensionKind": ["ui"],
+  "main": "./src/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "scripts": { "test": "node --test" },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{ "id": "aiQuotaMonitor", "title": "AI Quotas", "icon": "media/quota.svg" }]
+    },
+    "views": {
+      "aiQuotaMonitor": [{ "type": "webview", "id": "aiQuotaMonitor.chart", "name": "Обзор" }, { "id": "aiQuotaMonitor.summary", "name": "Квоты и дневной бюджет" }]
+    },
+    "icons": {
+    },
+    "commands": [
+      { "command": "aiQuotaMonitor.refresh", "title": "Обновить квоты", "category": "AI Quotas", "icon": "$(refresh)" },
+      { "command": "aiQuotaMonitor.manual", "title": "Ввести квоты Antigravity вручную", "category": "AI Quotas", "icon": "$(edit)" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "aiQuotaMonitor.refresh", "when": "view == aiQuotaMonitor.summary", "group": "navigation@1" },
+        { "command": "aiQuotaMonitor.manual", "when": "view == aiQuotaMonitor.summary", "group": "entry@1" }
+      ]
+    },
+    "configuration": {
+      "title": "AI Quotas",
+      "properties": {
+        "aiQuotaMonitor.notifications": { "type": "boolean", "default": true, "scope": "application", "description": "Уведомлять об исчерпании дневного бюджета и запасе в конце цикла." },
+        "aiQuotaMonitor.codexPath": { "type": "string", "default": "", "scope": "application", "description": "Абсолютный путь к Codex CLI. По умолчанию используется CLI расширения OpenAI." },
+        "aiQuotaMonitor.agyPath": { "type": "string", "default": "", "scope": "application", "description": "Абсолютный путь к Antigravity CLI. По умолчанию используется ~/.gemini/bin/agy или PATH." }
+      }
+    }
+  }
+}

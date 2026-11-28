@@ -1,0 +1,95 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { DAY, HOUR, WEEK, quotaWindow, dailyBudget, planBars, visibleGroups, notificationKey } = require('../src/quota');
+const { codexGroups, googleGroups, supportsGoogleUsage } = require('../src/providers');
+
+const start = Date.UTC(2026, 10, 28, 9);
+const resetAt = start + WEEK;
+const weekly = (remaining) => quotaWindow(remaining, resetAt);
+
+test('plan bars mark elapsed and current days and never imply unavailable quota', () => {
+  const week = weekly(80);
+  const bars = planBars({ weekly: week, budget: dailyBudget(week, start + 2 * DAY) });
+  assert.equal(bars.length, 7);
+  assert.equal(bars[0].elapsed, true);
+  assert.equal(bars[2].current, true);
+  assert.ok(bars.every((bar) => bar.fraction >= 0 && bar.fraction <= 1));
+  assert.equal(planBars({ weekly: week }), undefined);
+  const spent = planBars({ weekly: weekly(0), budget: dailyBudget(weekly(0), start) });
+  assert.ok(spent.every((bar) => bar.fraction === 0));
+});
+
+test('unused shares carry over and overspending reduces the next day’s allowance', () => {
+  const third = dailyBudget(weekly(80), start + 2 * DAY);
+  assert.equal(third.day, 3);
+  assert.equal(third.endsAt, start + 3 * DAY);
+  assert.equal(third.available.toFixed(1), '22.9');
+  assert.equal(dailyBudget(weekly(80), start).pace, 'slow');
+  assert.equal(dailyBudget(weekly(80), start + DAY).available.toFixed(1), '8.6');
+});
+
+test('exact budget exhaustion, final day reserve and weekly reset', () => {
+  assert.equal(dailyBudget(weekly(100 - 100 / 7), start).pace, 'slow');
+  assert.equal(dailyBudget(weekly(50), start + 5 * DAY - 1).pace, 'normal');
+  assert.equal(dailyBudget(weekly(50), start + 5 * DAY).pace, 'reserve');
+  assert.equal(dailyBudget(weekly(20), resetAt - 1).pace, 'normal');
+  assert.equal(dailyBudget(weekly(20), resetAt), undefined);
+  assert.equal(dailyBudget(weekly(100), start - 1), undefined);
+  assert.equal(dailyBudget(quotaWindow(100, null), start), undefined);
+});
+
+test('expired quota windows, stale snapshots and manual replacement are independent', () => {
+  const snapshot = { observedAt: start, groups: [{ id: 'gemini', weekly: weekly(80), fiveHour: quotaWindow(50, start + HOUR) }] };
+  const source = { snapshot };
+  assert.equal(visibleGroups(source, start)[0].budget.pace, 'slow');
+  const stale = visibleGroups({ ...source, error: 'offline' }, start)[0];
+  assert.equal(stale.weekly.remaining, 80);
+  assert.equal(stale.budget, undefined);
+  assert.equal(notificationKey('google', stale), undefined);
+  assert.equal(visibleGroups(source, start + HOUR)[0].fiveHour, undefined);
+  assert.equal(visibleGroups(source, resetAt)[0].weekly, undefined);
+  source.manual = [{ id: 'gemini', weekly: weekly(70), observedAt: start + HOUR }];
+  const manual = visibleGroups(source, start + HOUR)[0];
+  assert.equal(manual.freshness, 'manual');
+  assert.equal(manual.weekly.remaining, 70);
+  assert.equal(visibleGroups(source, start + 2 * HOUR)[0].freshness, 'manual-stale');
+  source.snapshot = { ...snapshot, observedAt: start + HOUR };
+  assert.equal(visibleGroups(source, start + HOUR)[0].weekly.remaining, 80);
+});
+
+test('notification deduplication distinguishes daily warnings and weekly reserve', () => {
+  function key(remaining, day) {
+    const group = { id: 'codex', weekly: weekly(remaining), freshness: 'live',
+      budget: dailyBudget(weekly(remaining), start + (day - 1) * DAY) };
+    return notificationKey('codex', group);
+  }
+  assert.notEqual(key(10, 1), key(10, 2));
+  assert.equal(key(50, 6), key(50, 7));
+  assert.notEqual(key(50, 6), undefined);
+  assert.equal(key(100, 1), undefined);
+});
+
+test('Codex identifies windows by duration and accepts single-bucket responses', () => {
+  const rateLimits = { limitId: 'codex', primary: { usedPercent: 3, windowDurationMins: 10080, resetsAt: resetAt / 1000 },
+    secondary: { usedPercent: 11, windowDurationMins: 300, resetsAt: null } };
+  const expected = [{ id: 'codex', name: 'Codex', weekly: weekly(97), fiveHour: quotaWindow(89, null) }];
+  assert.deepEqual(codexGroups({ rateLimits }), expected);
+  assert.deepEqual(codexGroups({ rateLimits, rateLimitsByLimitId: { codex: rateLimits } }), expected);
+  assert.deepEqual(codexGroups({ rateLimits: { primary: { usedPercent: 3, windowDurationMins: 60 } } }), []);
+});
+
+test('Antigravity parses each shared group once and treats epoch as an unknown reset', () => {
+  const group = { name: 'Gemini Models', description: 'Gemini Flash, Gemini Pro', buckets: [
+    { id: 'gemini-weekly', window: 'weekly', remaining_fraction: 0.4525, reset_time: new Date(resetAt).toISOString() },
+    { id: 'gemini-5h', window: '5h', remaining_fraction: 1, reset_time: '1970-01-01T00:00:00Z' }
+  ] };
+  const payload = { status: 'SUCCESS', command: { name: 'usage', data: { groups: [group] } } };
+  assert.deepEqual(googleGroups(payload), [{ id: 'gemini', name: 'Gemini Models', weekly: weekly(45.25), fiveHour: quotaWindow(100, null) }]);
+  assert.throws(() => googleGroups({ status: 'SUCCESS', response: 'text only' }), /формат квот/);
+  assert.equal(supportsGoogleUsage('1.5.19\n'), true);
+  assert.equal(supportsGoogleUsage('1.1.11'), true);
+  assert.equal(supportsGoogleUsage('1.1.10'), false);
+  assert.equal(supportsGoogleUsage('unknown'), false);
+});

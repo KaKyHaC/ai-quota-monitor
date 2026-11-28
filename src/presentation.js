@@ -1,0 +1,86 @@
+'use strict';
+
+const { DAY, HOUR, DAILY_SHARE } = require('./quota');
+
+const PROVIDERS = { codex: 'Codex', google: 'Antigravity' };
+const PROVIDER_ICONS = { codex: 'ai-quota-codex', google: 'ai-quota-gemini' };
+const PACE = { slow: 'Снизить темп', reserve: 'Можно увеличить темп', normal: 'В пределах бюджета' };
+const FRESHNESS = {
+  live: 'Автоматически', stale: 'Устаревшие данные',
+  manual: 'Введено вручную', 'manual-stale': 'Введено вручную · устарело'
+};
+const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
+const dateTime = new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' });
+
+function age(ms) {
+  const minutes = Math.max(0, Math.floor(ms / 60000));
+  if (ms >= DAY) return `${Math.floor(ms / DAY)} д ${Math.floor((ms % DAY) / HOUR)} ч`;
+  if (ms >= HOUR) return `${Math.floor(ms / HOUR)} ч ${minutes % 60} мин`;
+  return `${minutes} мин`;
+}
+
+function percent(value) {
+  return value === undefined ? '—' : `${number.format(value)}%`;
+}
+
+function windowDetails(window, now) {
+  if (!window) return 'Нет данных';
+  const reset = window.resetAt ? `Сброс ${dateTime.format(window.resetAt)} · через ${age(window.resetAt - now)}` :
+    'Время сброса не предоставлено';
+  return `Осталось ${percent(window.remaining)} · ${reset}`;
+}
+
+function isCurrent(group) {
+  return group?.freshness === 'live' || group?.freshness === 'manual';
+}
+
+function percentLevel(value) {
+  if (value === undefined) return 'neutral';
+  if (value < 20) return 'red';
+  return value <= 50 ? 'yellow' : 'green';
+}
+
+function dailyLevel(budget) {
+  if (!budget) return 'neutral';
+  if (budget.pace === 'slow' || budget.available <= 0) return 'red';
+  return budget.available < DAILY_SHARE / 4 ? 'yellow' : 'green';
+}
+
+function quotaLevels(group) {
+  if (!isCurrent(group)) return { week: 'neutral', day: 'neutral', five: 'neutral' };
+  return {
+    week: percentLevel(group.weekly?.remaining),
+    day: dailyLevel(group.budget),
+    five: percentLevel(group.fiveHour?.remaining)
+  };
+}
+
+function highestQuotaLevel(levels) {
+  const values = Object.values(levels);
+  return ['red', 'yellow', 'green'].find((level) => values.includes(level));
+}
+
+function icon(id) {
+  return `$(${id})`;
+}
+
+function planIcons(bars) {
+  if (!bars) return icon('ai-quota-bar-missing').repeat(7);
+  return bars.map((bar) => {
+    if (bar.elapsed) return icon('ai-quota-bar-elapsed');
+    const steps = Math.round(bar.fraction * 8);
+    return icon(`ai-quota-bar-${bar.current ? 'current-' : ''}${steps}`);
+  }).join('');
+}
+
+function ringIcon(value) {
+  if (value === undefined) return icon('ai-quota-ring-missing');
+  const step = value === 0 || value === 100 ? value / 5 :
+    Math.max(1, Math.min(19, Math.round(value / 5)));
+  return icon(`ai-quota-ring-${step}`);
+}
+
+module.exports = {
+  PROVIDERS, PROVIDER_ICONS, PACE, FRESHNESS, number, dateTime, age, percent, windowDetails,
+  isCurrent, quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon
+};

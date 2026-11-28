@@ -1,0 +1,190 @@
+'use strict';
+
+const vscode = require('vscode');
+const { quotaWindow, visibleGroups, notificationKey, DAY } = require('./quota');
+const { createProviders, QuotaError } = require('./providers');
+const { createView, PROVIDERS, PACE } = require('./view');
+
+const POLL_INTERVAL = 5 * 60 * 1000;
+const STORAGE = { codex: 'codex.snapshot.v1', google: 'google.snapshot.v1', manual: 'google.manual.v1', alerts: 'notifications.v1' };
+
+function parsePercent(value) {
+  return /^\d+(?:[.,]\d+)?$/.test(value.trim()) ? Number(value.trim().replace(',', '.')) : NaN;
+}
+
+function parseLocalReset(value) {
+  const match = value.trim().match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
+  if (!match) return NaN;
+  const [, year, month, day, hour, minute] = match.map(Number);
+  const date = new Date(year, month - 1, day, hour, minute);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day &&
+    date.getHours() === hour && date.getMinutes() === minute ? date.getTime() : NaN;
+}
+
+async function enterWindow(title) {
+  const percent = await vscode.window.showInputBox({
+    title, prompt: 'Остаток в процентах. Пустое поле пропускает это окно.', ignoreFocusOut: true,
+    validateInput: (value) => value.trim() && !(parsePercent(value) >= 0 && parsePercent(value) <= 100) ?
+      'Введите число от 0 до 100.' : undefined
+  });
+  if (percent === undefined) return null;
+  if (!percent.trim()) return undefined;
+  const reset = await vscode.window.showInputBox({
+    title, prompt: 'Дата и время сброса по местному времени, ГГГГ-ММ-ДД ЧЧ:ММ. Если время неизвестно, оставьте поле пустым.',
+    ignoreFocusOut: true,
+    validateInput: (value) => value.trim() && !(parseLocalReset(value) > Date.now()) ?
+      'Укажите будущие дату и время в формате ГГГГ-ММ-ДД ЧЧ:ММ.' : undefined
+  });
+  if (reset === undefined) return null;
+  return quotaWindow(parsePercent(percent), parseLocalReset(reset));
+}
+
+async function editManualQuotas(source) {
+  const groups = new Map([...(source.snapshot?.groups ?? []), ...(source.manual ?? [])].map((group) => [group.id, group]));
+  const selection = await vscode.window.showQuickPick([
+    ...Array.from(groups.values(), (group) => ({ label: group.name, id: group.id })),
+    { label: 'Добавить группу', id: null }
+  ], { title: 'Ручные квоты Antigravity', placeHolder: 'Выберите группу из панели Antigravity' });
+  if (!selection) return;
+
+  let { id, label: name } = selection;
+  if (id === null) {
+    name = (await vscode.window.showInputBox({ prompt: 'Название группы из панели Antigravity',
+      validateInput: (value) => value.trim().length > 60 ? 'Введите до 60 символов.' : undefined }))?.trim();
+    if (!name) return;
+    id = Array.from(groups.values()).find((group) => group.name.toLowerCase() === name.toLowerCase())?.id ?? `manual:${name.toLowerCase()}`;
+  }
+  const current = source.manual?.find((group) => group.id === id);
+  if (current) {
+    const action = await vscode.window.showQuickPick(['Обновить ручные данные', 'Удалить ручные данные'], { title: name });
+    if (!action) return;
+    if (action === 'Удалить ручные данные') return { id };
+  }
+
+  const weekly = await enterWindow(`${name} · Неделя`);
+  if (weekly === null) return;
+  const fiveHour = await enterWindow(`${name} · 5 часов`);
+  if (fiveHour === null) return;
+  if (!weekly && !fiveHour) {
+    void vscode.window.showInformationMessage('AI Quotas · Введите остаток хотя бы для одного окна.');
+    return;
+  }
+  return { id, group: { id, name, weekly, fiveHour, observedAt: Date.now() } };
+}
+
+function activate(context) {
+  const storage = context.globalState;
+  const sources = {
+    codex: { snapshot: storage.get(STORAGE.codex) },
+    google: { snapshot: storage.get(STORAGE.google), manual: storage.get(STORAGE.manual, []) }
+  };
+  for (const source of Object.values(sources)) {
+    if (source.snapshot) source.error = 'Сохранённый снимок · ожидаем обновления.';
+  }
+  const providers = createProviders(vscode, context.extensionPath);
+  const view = createView(context, () => sources);
+  let lastPoll = -Infinity;
+  let inFlight;
+  let disposed = false;
+  let sendingAlerts = false;
+
+  async function notify() {
+    if (sendingAlerts || disposed || !vscode.window.state.focused ||
+        !vscode.workspace.getConfiguration('aiQuotaMonitor').get('notifications')) return;
+    sendingAlerts = true;
+    try {
+      const now = Date.now();
+      const shown = Object.fromEntries(Object.entries(storage.get(STORAGE.alerts, {}))
+        .filter(([, time]) => now - time < 14 * DAY));
+      const messages = [];
+      for (const [provider, source] of Object.entries(sources)) {
+        for (const group of visibleGroups(source, now)) {
+          const key = notificationKey(provider, group);
+          if (!key || shown[key]) continue;
+          shown[key] = now;
+          const label = group.name === PROVIDERS[provider] ? group.name : `${PROVIDERS[provider]} · ${group.name}`;
+          messages.push([group.budget.pace, `AI Quotas · ${label} · ${PACE[group.budget.pace]}`]);
+        }
+      }
+      if (!messages.length) return;
+      await storage.update(STORAGE.alerts, shown);
+      if (disposed) return;
+      for (const [pace, message] of messages) {
+        if (pace === 'slow') void vscode.window.showWarningMessage(message);
+        else void vscode.window.showInformationMessage(message);
+      }
+    } catch {
+      console.warn('AI Quotas: could not save notification state.');
+    } finally {
+      sendingAlerts = false;
+    }
+  }
+
+  async function updateSource(provider) {
+    const source = sources[provider];
+    let groups;
+    try {
+      groups = await providers[provider]();
+    } catch (error) {
+      source.error = error instanceof QuotaError ? error.message : 'Не удалось обновить квоты.';
+      return;
+    }
+    if (disposed) return;
+    source.snapshot = { groups, observedAt: Date.now() };
+    source.error = undefined;
+    try {
+      await storage.update(STORAGE[provider], source.snapshot);
+    } catch {
+      console.warn('AI Quotas: could not save the local quota snapshot.');
+    }
+  }
+
+  async function poll() {
+    if (inFlight || disposed) return inFlight;
+    lastPoll = Date.now();
+    inFlight = Promise.all(Object.keys(sources).map(updateSource));
+    try {
+      await inFlight;
+      if (!disposed) {
+        view.render();
+        void notify();
+      }
+    } finally {
+      inFlight = undefined;
+    }
+  }
+
+  function tick() {
+    if (!vscode.window.state.focused) return;
+    view.render();
+    if (Date.now() - lastPoll >= POLL_INTERVAL) void poll();
+    else void notify();
+  }
+
+  const heartbeat = setInterval(tick, 30000);
+  context.subscriptions.push(
+    { dispose() { disposed = true; clearInterval(heartbeat); } },
+    vscode.window.onDidChangeWindowState(tick),
+    vscode.commands.registerCommand('aiQuotaMonitor.refresh', () => vscode.window.withProgress({
+      location: { viewId: 'aiQuotaMonitor.summary' }, title: 'Обновление квот'
+    }, poll)),
+    vscode.commands.registerCommand('aiQuotaMonitor.manual', async () => {
+      const entry = await editManualQuotas(sources.google);
+      if (!entry) return;
+      const entries = storage.get(STORAGE.manual, []).filter((group) => group.id !== entry.id);
+      if (entry.group) entries.push(entry.group);
+      try {
+        await storage.update(STORAGE.manual, entries);
+        sources.google.manual = entries;
+        view.render();
+        void notify();
+      } catch {
+        void vscode.window.showWarningMessage('AI Quotas · Не удалось сохранить ручные данные.');
+      }
+    })
+  );
+  view.render();
+  tick();
+}
+
+module.exports = { activate };

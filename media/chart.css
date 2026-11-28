@@ -1,0 +1,216 @@
+@font-face {
+  font-family: "AI Quotas Icons";
+  src: url("./quota-icons.woff") format("woff");
+}
+
+* { box-sizing: border-box; }
+
+body {
+  color: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  margin: 0;
+  padding: 8px 10px 12px;
+}
+
+main {
+  display: grid;
+  gap: 8px;
+}
+
+.card {
+  --muted: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  --border: var(--vscode-contrastBorder, var(--vscode-panel-border));
+  --track: color-mix(in srgb, currentColor 22%, transparent);
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  min-width: 0;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+h3 > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.provider-icon {
+  flex: none;
+  font: 16px / 1 "AI Quotas Icons";
+}
+
+.tone-red { color: var(--vscode-charts-red, var(--vscode-errorForeground)); }
+.tone-yellow { color: var(--vscode-charts-yellow, var(--vscode-editorWarning-foreground)); }
+.tone-green { color: var(--vscode-charts-green, var(--vscode-foreground)); }
+.tone-neutral { color: var(--muted); }
+
+.week-label, .daily-number {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.metric-label, .freshness, .unavailable { color: var(--vscode-descriptionForeground); }
+
+.week-label, .daily-number, .circular-progress, .freshness, .unavailable {
+  font-size: .92em;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-track, .bar-track {
+  position: relative;
+  overflow: hidden;
+  background: var(--track);
+  border-radius: 2px;
+}
+
+.week-track {
+  height: 4px;
+  margin-top: 5px;
+}
+
+.week-track.missing {
+  border: 1px dashed var(--muted);
+  background: transparent;
+}
+
+.week-fill, .bar-fill {
+  background: currentColor;
+  border-radius: inherit;
+}
+
+.week-fill { height: 100%; }
+
+.chart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+
+.day-plan { min-width: 88px; }
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, 10px);
+  gap: 3px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.column {
+  position: relative;
+  display: grid;
+  grid-template-rows: 32px auto;
+  justify-items: center;
+  align-items: end;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.column.current {
+  color: var(--vscode-foreground);
+  font-weight: 700;
+}
+
+.column.current::before {
+  position: absolute;
+  top: 0;
+  width: 5px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  content: "";
+}
+
+.bar-track {
+  width: 6px;
+  height: 27px;
+  display: flex;
+  align-items: end;
+}
+
+.bar-fill { width: 100%; }
+
+.elapsed-dot {
+  width: 4px;
+  height: 4px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.circular-progress {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 4;
+  transform: rotate(-90deg);
+}
+
+.ring-track { stroke: var(--track); }
+.ring-track.missing { stroke: currentColor; stroke-dasharray: 2 5; stroke-width: 2; }
+.ring-fill { stroke: currentColor; }
+.ring span { color: var(--vscode-foreground); font-weight: 600; }
+.freshness, .unavailable { margin: 0; }
+
+.vscode-high-contrast .card,
+.vscode-high-contrast-light .card {
+  --track: var(--vscode-descriptionForeground);
+}
+
+.vscode-high-contrast .week-track,
+.vscode-high-contrast .bar-track,
+.vscode-high-contrast-light .week-track,
+.vscode-high-contrast-light .bar-track {
+  background: transparent;
+  outline: 1px solid var(--track);
+}
+
+.vscode-high-contrast .ring-track:not(.missing),
+.vscode-high-contrast-light .ring-track:not(.missing) {
+  stroke-width: 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
