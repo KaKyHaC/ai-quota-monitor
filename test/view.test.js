@@ -61,6 +61,19 @@ test('per-group status selections persist and restore independently', async () =
   assert.equal(stored['statusVisibility.v1']['["google","shared"]'], true);
   assert.equal(stored['statusVisibility.v1']['["google","gemini"]'], false);
 
+  receive({ type: 'setStatusVisibility', provider: 'google', groupId: 'missing', visible: true });
+  receive({ type: 'setStatusVisibility', provider: 'google', groupId: 'gemini', visible: 'yes' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(Object.keys(stored['statusVisibility.v1']).length, 2);
+  sources.google.available = false;
+  view.render();
+  assert.equal(items.filter(item => !item.disposed).length, 0);
+  assert.doesNotMatch(webview.html, /Claude and GPT/);
+  sources.google.available = true;
+  view.render();
+  assert.equal(items.filter(item => !item.disposed).length, 1);
+  assert.match(items.find(item => !item.disposed).name, /Claude and GPT/);
+
   for (const subscription of context.subscriptions) subscription.dispose?.();
   const restored = createView({ ...context, subscriptions: [] }, () => sources);
   restored.render();

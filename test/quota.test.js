@@ -92,3 +92,30 @@ test('Antigravity parses each shared group once and treats epoch as an unknown r
   assert.equal(supportsGoogleUsage('1.1.10'), false);
   assert.equal(supportsGoogleUsage('unknown'), false);
 });
+
+test('freshness and expiration boundaries prevent stale budget notifications', () => {
+  const snapshot = { observedAt: start, groups: [{ id: 'x', weekly: weekly(80), fiveHour: quotaWindow(50, start + HOUR) }] };
+  assert.equal(visibleGroups({ snapshot }, start + 10 * 60 * 1000 - 1)[0].freshness, 'live');
+  const stale = visibleGroups({ snapshot }, start + 10 * 60 * 1000)[0];
+  assert.equal(stale.freshness, 'stale');
+  assert.equal(stale.budget, undefined);
+  assert.equal(notificationKey('codex', stale), undefined);
+  const expired = visibleGroups({ snapshot }, resetAt)[0];
+  assert.equal(expired.weekly, undefined);
+  assert.equal(expired.fiveHour, undefined);
+  assert.equal(expired.budget, undefined);
+});
+
+test('manual quota can replace stale data but not a newer live response', () => {
+  const original = { id: 'x', name: 'Model', weekly: weekly(80) };
+  const manual = { ...original, weekly: weekly(60), observedAt: start + HOUR };
+  const source = { snapshot: { observedAt: start, groups: [original] }, manual: [manual], error: 'signed out' };
+  const replacement = visibleGroups(source, start + HOUR)[0];
+  assert.equal(replacement.freshness, 'manual');
+  assert.equal(replacement.weekly.remaining, 60);
+  source.snapshot.observedAt = start + HOUR + 1;
+  source.error = undefined;
+  const live = visibleGroups(source, start + HOUR + 1)[0];
+  assert.equal(live.freshness, 'live');
+  assert.equal(live.weekly.remaining, 80);
+});

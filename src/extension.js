@@ -132,11 +132,18 @@ function activate(context) {
     try {
       groups = await providers[provider]();
     } catch (error) {
-      source.available = mode === 'on' || !(error instanceof MissingExecutable) || Boolean(source.manual?.length);
+      if (disposed) return;
+      const currentMode = vscode.workspace.getConfiguration('aiQuotaMonitor').get(`${provider}Mode`, 'auto');
+      if (currentMode === 'off') { source.available = false; return; }
+      source.available = currentMode === 'on' || !(error instanceof MissingExecutable) || Boolean(source.manual?.length);
       source.error = error instanceof QuotaError ? error.message : t('error.refresh');
       return;
     }
     if (disposed) return;
+    if (vscode.workspace.getConfiguration('aiQuotaMonitor').get(`${provider}Mode`, 'auto') === 'off') {
+      source.available = false;
+      return;
+    }
     source.available = true;
     source.snapshot = { groups, observedAt: Date.now() };
     source.error = undefined;
@@ -183,7 +190,13 @@ function activate(context) {
           if (choice === reload) await vscode.commands.executeCommand('workbench.action.reloadWindow');
         })();
       }
-      if (event.affectsConfiguration('aiQuotaMonitor')) void poll();
+      if (event.affectsConfiguration('aiQuotaMonitor')) {
+        for (const [provider, source] of Object.entries(sources)) {
+          if (vscode.workspace.getConfiguration('aiQuotaMonitor').get(`${provider}Mode`, 'auto') === 'off') source.available = false;
+        }
+        view.render();
+        void poll();
+      }
     }),
     vscode.commands.registerCommand('aiQuotaMonitor.refresh', () => vscode.window.withProgress({
       location: { viewId: 'aiQuotaMonitor.summary' }, title: t('source.refreshing')
