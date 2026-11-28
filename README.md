@@ -6,6 +6,16 @@ AI Quotas brings your Codex and Antigravity quota balances into the sidebar and 
 
 Built for Antigravity IDE. The interface is available in English and Russian, with an independent language selector.
 
+## At a glance
+
+<img src="media/screenshots/quota-cards.png" alt="Codex and Gemini quota cards showing weekly balances, daily budgets and five-hour reset countdowns" width="380">
+
+*Weekly balance, daily allowance and five-hour limits in one overview.*
+
+![Status bar indicators and quota tooltip](media/screenshots/status-bar-tooltip.png)
+
+*Keep selected groups in the status bar and hover for quota details and reset times.*
+
 ## What you can see
 
 - **Weekly and five-hour balances** for the quota groups your providers return.
@@ -61,6 +71,10 @@ Open the extension's settings to configure:
 
 Card selections in the status bar are remembered between sessions. Command names and settings descriptions follow the IDE's display language even when you select a different language for AI Quotas.
 
+![AI Quotas overview and extension settings](media/screenshots/overview-and-settings.png)
+
+*Choose provider modes, CLI paths, notifications and the extension language.*
+
 ## Enter Antigravity quotas manually
 
 Run **AI Quotas: Enter Antigravity quotas manually**. Select an existing group or add one, enter the remaining percentage, and optionally enter its reset time in local `YYYY-MM-DD HH:MM` format. Leave a quota window blank to skip it.
@@ -88,7 +102,7 @@ Run tests and create a VSIX from this directory:
 
 ```sh
 npm test
-npx @vscode/vsce package --allow-missing-repository
+npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links
 ```
 
 The status icon font is included in the repository. To rebuild it after changing icon sources, install Python `fonttools` and run:

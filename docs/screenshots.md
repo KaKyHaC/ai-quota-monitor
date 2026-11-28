@@ -8,4 +8,4 @@ Capture real UI from the release candidate, preferably in English for the Englis
 
 Avoid visible email addresses, account identifiers, private code, conversations, and full local paths. Use genuine values; do not alter quota percentages to make the product look better. Capture at normal UI scaling with sharp text.
 
-No screenshot references will be added to the README until the image files are available.
+The supplied original PNGs are now stored in `media/screenshots/` and referenced in the README. Set the public repository URL before publication so the registry can resolve the image links.
