@@ -1,5 +1,5 @@
 {
-  "extension.description": "Codex and Antigravity quotas and daily budget in one panel.",
+  "extension.description": "Track Codex and Antigravity quotas, reset times, and your daily usage budget in one place.",
   "view.overview": "Overview",
   "view.summary": "Quotas and daily budget",
   "command.refresh": "Refresh quotas",

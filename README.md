@@ -1,59 +1,100 @@
 # AI Quotas
 
+**Know your limits. Plan your usage.**
 
-AI Quotas shows Codex and Antigravity quota groups, five-hour and weekly balances, and a suggested daily budget in the sidebar and status bar. The daily budget is an estimate, not an additional provider limit. The budget carries forward unused shares and accounts for overspending.
+AI Quotas brings your Codex and Antigravity quota balances into the sidebar and status bar. See what remains this week, when your limits reset, and how much you can use today while keeping pace with your weekly allowance.
 
-The extension automatically detects the supported CLIs and hides unavailable providers. Use the **Codex Mode** and **Google Mode** settings to turn a provider off or show its errors even when the CLI is missing. A detected CLI does not guarantee that it is signed in or provides quota data. Antigravity groups can also be entered manually using **AI Quotas: Enter Antigravity quotas manually**. These are quota groups returned by the provider, not evidence that a particular model was used.
+Built for Antigravity IDE. The interface is available in English and Russian, with an independent language selector.
 
-Codex requires a signed-in Codex CLI. Antigravity requires `agy` 1.1.11 or later signed into the same Google account as the IDE. Set **Codex Path** or **Agy Path** to an absolute executable path if automatic detection fails. Snapshots and notification state are stored in the local IDE profile. Quotas refresh every five minutes while the window is active.
+## What you can see
 
-The interface language can be selected in **AI Quotas: Language** (automatic, Russian or English). Reload the window to apply changes. In automatic mode it follows the IDE language. Command titles and settings descriptions follow the IDE language. macOS, Linux and Windows paths are supported; platform compatibility still requires testing on each platform.
+- **Weekly and five-hour balances** for the quota groups your providers return.
+- **Reset countdowns** for each available quota window.
+- **A daily usage budget** that accounts for unused allowance and overspending.
+- **Compact status bar indicators** for the groups you choose.
+- **Freshness labels** that distinguish automatic, manual, and stale data.
+- **Notifications** when your daily budget runs out or a reserve remains near the end of the weekly cycle.
 
-## Build / Сборка
+Codex and Antigravity are detected through their local CLIs. Unavailable sources are hidden in automatic mode. You can also enter Antigravity quotas manually.
+
+## Get started
+
+1. Install AI Quotas. For a downloaded VSIX, run **Extensions: Install from VSIX…** and select the file.
+2. Sign in to the CLI for each provider you want to monitor:
+   - **Codex:** use a Codex CLI signed in with your ChatGPT account. AI Quotas looks for the CLI bundled with the OpenAI extension, then searches `PATH`.
+   - **Antigravity:** use `agy` version **1.1.11 or later**, signed in to the same Google account as your IDE. AI Quotas searches `~/.gemini/bin/agy`, then `PATH`.
+3. Open **AI Quotas** in the activity bar. If a CLI is not found, set its absolute path in the extension settings.
+4. Select **In status bar** on any card you want to keep visible while working.
+
+Quotas refresh every five minutes while the IDE window is active. Use **AI Quotas: Refresh quotas** for an immediate refresh.
+
+## Read the indicators
+
+### Weekly balance
+
+The percentage and horizontal bar show the remaining weekly quota. Seven columns divide that quota into equal daily shares. Usage empties the columns from left to right; a marker identifies the current day of the weekly cycle.
+
+### Available today
+
+AI Quotas starts its daily plan at the provider's weekly reset. Each day adds one seventh of the weekly quota to the cumulative allowance. Unused allowance carries forward; earlier overspending reduces what is available later.
+
+**Available today** expresses the remaining daily budget relative to one daily share. It can exceed 100% when you have saved allowance. For example, 150% means you have one and a half daily shares available.
+
+This is a planning estimate calculated by AI Quotas. Your provider's actual limits continue to apply. The calculation needs fresh weekly data and a known weekly reset time.
+
+### Five-hour balance and colors
+
+The ring shows the remaining five-hour quota, when provided. Each card includes the available reset countdowns.
+
+Green indicates sufficient allowance, yellow a lower balance, and red an exhausted daily budget or a weekly/five-hour balance below 20%. The status bar uses the color of the most urgent indicator. Stale readings use neutral colors and do not produce budget notifications.
+
+## Choose your sources and language
+
+Open the extension's settings to configure:
+
+| Setting | Purpose |
+| --- | --- |
+| **Codex Mode** / **Google Mode** | `auto` detects the CLI and hides missing sources; `on` also shows errors when the CLI is missing; `off` disables the source. Google Mode controls Antigravity. |
+| **Codex Path** / **Agy Path** | Override CLI discovery with an absolute executable path. |
+| **Language** | Choose automatic, Russian, or English. Reload the window to apply. Automatic follows the IDE language, falling back to English. |
+| **Notifications** | Enable or disable daily budget and end-of-cycle reserve notifications. |
+
+Card selections in the status bar are remembered between sessions. Command names and settings descriptions follow the IDE's display language even when you select a different language for AI Quotas.
+
+## Enter Antigravity quotas manually
+
+Run **AI Quotas: Enter Antigravity quotas manually**. Select an existing group or add one, enter the remaining percentage, and optionally enter its reset time in local `YYYY-MM-DD HH:MM` format. Leave a quota window blank to skip it.
+
+You can update or delete manual entries through the same command. Manual data is used when the automatic snapshot is unavailable or stale; a fresh automatic snapshot takes precedence. Manual entries also become stale and should be updated when needed.
+
+## Data and privacy
+
+AI Quotas launches your installed CLIs to request quota information. It does not ask you to paste account passwords or API keys, and it does not read or store CLI authentication tokens itself.
+
+Quota snapshots, manual entries, status bar selections, and notification history are stored in the local IDE profile. The extension does not add its own telemetry or send data to an AI Quotas server. The CLIs may contact their providers and use their own authentication, storage, and telemetry settings.
+
+## Compatibility and limitations
+
+- **macOS:** installation and quota retrieval have been tested in Antigravity IDE.
+- **Windows and Linux:** platform-specific paths and launch handling are implemented, but have not yet been tested on real systems.
+- Only quota windows returned by the provider are shown. Some accounts may not expose the expected weekly or five-hour limits.
+- Antigravity can return a shared **Claude and GPT models** group. This is one shared quota, not independent Claude and GPT balances. Groups do not prove which models you have used.
+- CLI interfaces can change. If refreshing fails, check the error in **Quotas and daily budget**, verify your CLI login and version, and set an explicit CLI path if necessary.
+- AI Quotas is an independent project and is not affiliated with or endorsed by OpenAI, Google, or Anthropic. Brand marks belong to their respective owners; icon attribution is included with the extension.
+
+## Development
+
+Run tests and create a VSIX from this directory:
 
 ```sh
 npm test
 npx @vscode/vsce package --allow-missing-repository
 ```
 
-Install the resulting VSIX using **Extensions: Install from VSIX…**. If editing the indicator icons, install Python `fonttools` and run `python3 scripts/build-icons.py`.
-
-
-[Русский](#ai-quotas-для-antigravity-ide)
-
-# AI Quotas для Antigravity IDE
-
-Откройте **AI Quotas** в боковой панели или нажмите на иконку терминала **Codex** либо звезду **Gemini** в нижней строке. Обзор показывает недельный остаток, дневной план и остаток на пять часов. Название группы, сроки сброса и свежесть данных доступны в подсказке нижнего индикатора. Раздел «Квоты и дневной бюджет» показывает подробности по всем группам.
-
-В карточке указано время до сброса недельного и пятичасового окна. Флажок «В строке» управляет отображением конкретной группы в нижней строке. Выбор сохраняется между перезапусками.
-
-Семь столбцов делят недельную квоту на равные части. Расход опустошает их слева направо, а метка показывает текущий день цикла. Число рядом с надписью «День» показывает доступный бюджет относительно одной дневной доли недельной квоты. Накопленный запас может превышать 100%. Кольцо и число показывают остаток пятичасовой квоты. В обзоре каждый показатель имеет свой цвет. Зелёный означает достаточный запас, жёлтый — низкий остаток, красный — исчерпанный дневной бюджет или остаток ниже 20% в недельном либо пятичасовом окне. Нижний индикатор принимает цвет самого срочного показателя. Устаревшие значения отображаются нейтральным цветом.
-
-Дневной план начинается со сброса недельной квоты. Каждый день к суммарному бюджету прибавляется 100 ÷ 7 процентного пункта. Запас переходит на следующий день, а перерасход уменьшает доступный остаток. Это ориентир внутри AI Quotas. Лимиты поставщика продолжают действовать по своим правилам.
-
-Обновление запускается в активном окне каждые 5 минут. Кнопка обновления находится в заголовке панели. Для ввода квот Google вручную используйте команду **AI Quotas: Ввести квоты Antigravity вручную**. Снимки и состояние уведомлений хранятся в локальном профиле IDE. Уведомления выключаются в настройках **AI Quotas**.
-
-Для Codex требуется вход в аккаунт ChatGPT через Codex. Для квот Antigravity нужен `agy` 1.1.11 или новее с доступом к тому же аккаунту Google, что и в IDE. Настройки **Codex Path** и **Agy Path** позволяют указать абсолютные пути к CLI. Время сброса отображается в локальном часовом поясе устройства.
-
-## Сборка
+The status icon font is included in the repository. To rebuild it after changing icon sources, install Python `fonttools` and run:
 
 ```sh
-npm test
-npx @vscode/vsce package --allow-missing-repository
+python3 scripts/build-icons.py
 ```
 
-Шрифт индикаторов уже включён в исходники. Если меняете форму иконок, установите Python-пакет `fonttools` и запустите `python3 scripts/build-icons.py`.
-
-В Antigravity IDE выберите **Extensions: Install from VSIX…** и откройте собранный файл. При запросе IDE перезагрузите окно.
-
-## Поддерживаемые агенты и системы
-
-Расширение автоматически ищет Codex CLI и Antigravity CLI и скрывает отсутствующие источники. В настройках **Codex Mode** и **Google Mode** можно отключить источник или всегда показывать ошибки. Наличие CLI не гарантирует, что выполнен вход или доступны квоты. Группы отражают ответ провайдера, а не факт использования отдельной модели. Ручной ввод Antigravity доступен даже без CLI.
-
-Язык интерфейса можно выбрать в настройке **AI Quotas: Language**: автоматически, русский или английский. Для применения перезагрузите окно. Названия команд и описания настроек зависят от языка IDE. Предусмотрены пути macOS, Linux и Windows; фактическую совместимость необходимо проверить на каждой платформе.
-
-## Adding a language / Добавление языка
-
-Runtime messages use keys in `src/locales/en.json` and `src/locales/ru.json`. To add a language, create a catalog with the same keys and placeholders, register it in `src/i18n.js`, and add a corresponding `package.nls.<language>.json` for extension metadata. Unsupported languages fall back to English. Run `npm test` to check catalog keys and placeholders.
-
-Для нового языка создайте словарь с теми же ключами и параметрами, зарегистрируйте его в `src/i18n.js` и добавьте `package.nls.<язык>.json` для метаданных расширения. Для неподдерживаемых языков используется английский. Команда `npm test` проверяет ключи и параметры словарей.
+Runtime translations use keys in `src/locales/en.json` and `src/locales/ru.json`. To add a language, create a catalog with the same keys and placeholders, register it in `src/i18n.js`, and add `package.nls.<language>.json` for extension metadata. Tests check catalog keys and placeholders.
