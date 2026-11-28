@@ -67,7 +67,6 @@ function icon(id) {
 function planIcons(bars) {
   if (!bars) return icon('ai-quota-bar-missing').repeat(7);
   return bars.map((bar) => {
-    if (bar.elapsed) return icon('ai-quota-bar-elapsed');
     const steps = Math.round(bar.fraction * 8);
     return icon(`ai-quota-bar-${bar.current ? 'current-' : ''}${steps}`);
   }).join('');

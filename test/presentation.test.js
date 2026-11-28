@@ -27,11 +27,11 @@ test('quota colors are independent and reserve the status bar color for the high
   assert.deepEqual(quotaLevels({ ...group, freshness: 'stale' }), { week: 'neutral', day: 'neutral', five: 'neutral' });
 });
 
-test('status charts resolve icons for zero, full, elapsed, current and unavailable values', () => {
+test('status charts resolve icons for spent, current and unavailable values', () => {
   const now = Date.UTC(2026, 10, 28);
   const weekly = quotaWindow(80, now + WEEK);
   const parts = planIcons(planBars({ weekly, budget: dailyBudget(weekly, now + DAY) }));
-  assert.ok(parts.startsWith('$(ai-quota-bar-elapsed)$(ai-quota-bar-current-5)'));
+  assert.ok(parts.startsWith('$(ai-quota-bar-0)$(ai-quota-bar-current-5)'));
   assert.equal(parts.match(/\$\(/g).length, 7);
   const missing = planIcons(undefined);
   assert.equal(missing, '$(ai-quota-bar-missing)'.repeat(7));

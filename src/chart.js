@@ -2,7 +2,7 @@
 
 const { contributes: { icons } } = require('../package.json');
 const { planBars } = require('./quota');
-const { PROVIDERS, PROVIDER_ICONS, FRESHNESS, number, dateTime, percent, quotaLevels } = require('./presentation');
+const { PROVIDERS, PROVIDER_ICONS, FRESHNESS, dateTime, percent, quotaLevels } = require('./presentation');
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -39,23 +39,19 @@ function CircularProgressBar(value, level) {
 function dayPlan(group, levels) {
   const bars = planBars(group);
   if (!bars) return '<p class="unavailable">Дневной план · —</p>';
-  const { day, available, endsAt } = group.budget;
-  const remaining = `${number.format(available)} п. п.`;
+  const budget = group.budget;
+  const remaining = percent(budget?.available);
   const days = bars.map((bar) => {
     const label = `День ${bar.day}${bar.current ? ', текущий' : ''}`;
-    if (bar.elapsed) return `<li class="column elapsed" title="${label} · прошёл">
-      <span class="sr-only">${label} · прошёл</span><span class="elapsed-dot" aria-hidden="true"></span>
-      <span aria-hidden="true">${bar.day}</span>
-    </li>`;
     const value = bar.fraction * 100;
-    const valueText = bar.current ? remaining : percent(value);
+    const valueText = `${percent(value)} доли столбца`;
     return `<li class="column${bar.current ? ' current' : ''}" title="${label} · ${valueText}">
       <div class="bar-track tone-${bar.current ? levels.day : levels.week}"
         ${progressAttributes(value, label, valueText)}><div class="bar-fill" style="height:${value}%"></div></div>
       <span aria-hidden="true">${bar.day}</span>
     </li>`;
   });
-  return `<div class="day-plan" title="День ${day} из 7 · до ${dateTime.format(endsAt)}">
+  return `<div class="day-plan"${budget ? ` title="День ${budget.day} из 7 · до ${dateTime.format(budget.endsAt)}"` : ''}>
     <ol class="bars" aria-label="Дни цикла">${days.join('')}</ol>
     <div class="daily-number"><span class="metric-label">День</span>
       <strong class="tone-${levels.day}">${remaining}</strong></div>

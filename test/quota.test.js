@@ -9,16 +9,15 @@ const start = Date.UTC(2026, 10, 28, 9);
 const resetAt = start + WEEK;
 const weekly = (remaining) => quotaWindow(remaining, resetAt);
 
-test('plan bars mark elapsed and current days and never imply unavailable quota', () => {
-  const week = weekly(80);
-  const bars = planBars({ weekly: week, budget: dailyBudget(week, start + 2 * DAY) });
-  assert.equal(bars.length, 7);
-  assert.equal(bars[0].elapsed, true);
-  assert.equal(bars[2].current, true);
-  assert.ok(bars.every((bar) => bar.fraction >= 0 && bar.fraction <= 1));
-  assert.equal(planBars({ weekly: week }), undefined);
-  const spent = planBars({ weekly: weekly(0), budget: dailyBudget(weekly(0), start) });
-  assert.ok(spent.every((bar) => bar.fraction === 0));
+test('weekly bars show spending from left to right independently of the current day', () => {
+  const bars = (remaining, day) => planBars({ weekly: weekly(remaining), budget: { day } });
+  assert.deepEqual(bars(100, 4).map((bar) => bar.fraction), Array(7).fill(1));
+  assert.deepEqual(bars(0, 4).map((bar) => bar.fraction), Array(7).fill(0));
+  assert.deepEqual(bars(50, 4).map((bar) => Number(bar.fraction.toFixed(6))), [0, 0, 0, 0.5, 1, 1, 1]);
+  assert.equal(bars(80, 4)[3].current, true);
+  assert.equal(bars(80, 5)[4].current, true);
+  assert.ok(planBars({ weekly: quotaWindow(50, null) }).every((bar) => !bar.current));
+  assert.equal(planBars({}), undefined);
 });
 
 test('unused shares carry over and overspending reduces the next day’s allowance', () => {

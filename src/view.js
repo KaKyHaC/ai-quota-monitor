@@ -26,9 +26,9 @@ function detailRows(id, group, now) {
     row(`${id}/week`, 'Неделя', { description: windowDetails(group.weekly, now) })
   ];
   rows.push(row(`${id}/daily`, 'Дневной бюджет', {
-    description: budget ? `${number.format(budget.available)} п. п. · день ${budget.day} из 7` : 'Нет актуального расчёта',
+    description: budget ? `${percent(budget.available)} · день ${budget.day} из 7` : 'Нет актуального расчёта',
     tooltip: budget ? `Доступно до ${dateTime.format(budget.endsAt)}\n` +
-      `Потрачено за цикл ${number.format(budget.spent)} п. п. из плановых ${number.format(budget.allowance)} п. п.` :
+      `Потрачено за цикл ${percent(budget.spent)} из плановых ${percent(budget.allowance)} недельного лимита` :
       'Для расчёта нужны свежие данные с временем недельного сброса.'
   }));
   if (budget) {
@@ -64,7 +64,7 @@ function setStatus(item, provider, source, now) {
 
   const weekDetails = `Неделя · ${windowDetails(group?.weekly, now)}`;
   const dailyDetails = group?.budget ?
-    `День ${group.budget.day} из 7 · доступно ${number.format(group.budget.available)} п. п. до ${dateTime.format(group.budget.endsAt)}` :
+    `День ${group.budget.day} из 7 · доступно ${percent(group.budget.available)} недельного лимита до ${dateTime.format(group.budget.endsAt)}` :
     'Дневной бюджет · нет актуального расчёта';
   const fiveDetails = `5 часов · ${windowDetails(group?.fiveHour, now)}`;
   const freshness = group && `${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)} · ${age(now - group.observedAt)} назад`;
@@ -76,7 +76,7 @@ function setStatus(item, provider, source, now) {
     label, weekDetails, dailyDetails, fiveDetails, freshness,
     group?.budget && PACE[group.budget.pace], source.error,
     !group && !source.error && 'Ожидаем первое обновление.',
-    'Метка выделяет текущий день. Точка обозначает прошедший день.',
+    'Семь столбцов показывают недельный остаток. Расход идёт слева направо, метка выделяет текущий день.',
     'Цвет показывает самый срочный из трёх лимитов.',
     'Нажмите, чтобы открыть обзор.'
   ].filter(Boolean).join('\n');

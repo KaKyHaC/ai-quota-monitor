@@ -29,17 +29,13 @@ function dailyBudget(weekly, now) {
   return { day, spent, allowance, available, pace, endsAt: weekly.resetAt - (7 - day) * DAY };
 }
 
-// Allocate available quota from the current day onwards. Earlier days have
-// elapsed, and the current day's carried-over allowance is kept intact.
 function planBars(group) {
-  if (!group.weekly || !group.budget) return undefined;
-  let remaining = group.weekly.remaining;
+  if (!group.weekly) return undefined;
+  const spent = 100 - group.weekly.remaining;
   return Array.from({ length: 7 }, (_, index) => {
     const day = index + 1;
-    if (day < group.budget.day) return { day, fraction: 0, elapsed: true };
-    const amount = Math.min(remaining, day === group.budget.day ? group.budget.available : DAILY_SHARE);
-    remaining -= amount;
-    return { day, fraction: Math.max(0, Math.min(1, amount / DAILY_SHARE)), current: day === group.budget.day };
+    const fraction = Math.max(0, Math.min(1, (day * DAILY_SHARE - spent) / DAILY_SHARE));
+    return { day, fraction, current: day === group.budget?.day };
   });
 }
 
