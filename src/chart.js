@@ -23,7 +23,7 @@ function smoothTone(value) {
 }
 
 function noWrap(text) {
-  return `<span class="nowrap">${escape(text)}</span>`;
+  return `<span class="nowrap">${escape(t(text))}</span>`;
 }
 
 function providerIcon(provider, group) {

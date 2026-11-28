@@ -54,7 +54,7 @@ const translations = {
   'Потрачено за цикл': 'Spent this cycle', 'из плановых': 'of the planned', 'недельного лимита до': 'weekly limit until', 'недельного лимита': 'weekly limit',
   'Доступно до': 'Available until', 'Дневной бюджет': 'Daily budget', 'Обзор AI Quotas': 'AI Quotas overview',
   'Сброс через': 'Resets in', 'Сброс': 'Reset', 'Осталось': 'Remaining',
-  'Показывать': 'Show', 'Нет данных': 'No data', 'Неделя': 'Week', 'День': 'Day', 'день': 'day',
+  'Показывать': 'Show', 'нет данных': 'no data', 'доступно': 'available', 'Нет данных': 'No data', 'Неделя': 'Week', 'День': 'Day', 'день': 'day',
   'из 7 · доступно': 'of 7 · available', 'из 7 · до': 'of 7 · until', 'из 7': 'of 7',
   'доли столбца': 'of bar', 'текущий': 'current', 'назад': 'ago', 'через': 'in', 'до': 'until',
   'часов': 'hours', 'мин': 'min', ' ч ': ' h ', ' ч': ' h', ' д ': ' d '

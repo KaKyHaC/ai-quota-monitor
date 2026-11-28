@@ -16,8 +16,8 @@ function chooseGroup(provider, groups) {
     (left.fiveHour?.remaining ?? Infinity) - (right.fiveHour?.remaining ?? Infinity))[0] ?? candidates[0];
 }
 
-function row(id, label, { description, tooltip, icon, children, expanded } = {}) {
-  return { id, label, description, tooltip, icon, children, expanded };
+function row(id, label, { description, tooltip, icon, children, expanded, literal } = {}) {
+  return { id, label, description, tooltip, icon, children, expanded, literal };
 }
 
 function detailRows(id, group, now) {
@@ -48,7 +48,7 @@ function providerRows(provider, source, now) {
     const id = `${provider}/${group.id}`;
     const description = group.weekly ? `Неделя ${number.format(group.weekly.remaining)}%` :
       group.fiveHour ? `5 ч ${number.format(group.fiveHour.remaining)}%` : 'Ожидаем свежие квоты';
-    return row(id, group.name, { description, children: detailRows(id, group, now), expanded: group === primary });
+    return row(id, group.name, { description, children: detailRows(id, group, now), expanded: group === primary, literal: true });
   });
   if (source.error) children.unshift(row(`${provider}/error`, source.error, { icon: 'info' }));
   if (!children.length) children.push(row(`${provider}/waiting`, 'Ожидаем первое обновление.'));
@@ -69,17 +69,18 @@ function setStatus(item, provider, source, group, now) {
   const fiveDetails = `5 часов · ${windowDetails(group?.fiveHour, now)}`;
   const freshness = group && `${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)} · ${age(now - group.observedAt)} назад`;
   item.accessibilityInformation = {
-    label: [label, weekDetails, dailyDetails, fiveDetails, freshness].filter(Boolean).map(t).join('. '),
+    label: [label, ...[weekDetails, dailyDetails, fiveDetails, freshness].filter(Boolean).map(t)].join('. '),
     role: 'button'
   };
   item.tooltip = [
-    label, weekDetails, dailyDetails, fiveDetails, freshness,
+    weekDetails, dailyDetails, fiveDetails, freshness,
     group?.budget && PACE[group.budget.pace], source.error,
     !group && !source.error && 'Ожидаем первое обновление.',
     'Семь столбцов показывают недельный остаток. Расход идёт слева направо, метка выделяет текущий день.',
     'Цвет показывает самый срочный из трёх лимитов.',
     'Нажмите, чтобы открыть обзор.'
   ].filter(Boolean).map(t).join('\n');
+  item.tooltip = `${label}\n${item.tooltip}`;
 }
 
 function createView(context, readSources) {
@@ -159,10 +160,10 @@ function createView(context, readSources) {
       getTreeItem(row) {
         const collapsible = row.children ? row.expanded ? vscode.TreeItemCollapsibleState.Expanded :
           vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None;
-        const item = new vscode.TreeItem(t(row.label), collapsible);
+        const item = new vscode.TreeItem(row.literal ? row.label : t(row.label), collapsible);
         item.id = row.id;
         item.description = t(row.description);
-        item.tooltip = t(row.tooltip ?? (row.description ? `${row.label}\n${row.description}` : row.label));
+        item.tooltip = row.literal ? `${row.label}${row.description ? `\n${t(row.description)}` : ''}` : t(row.tooltip ?? (row.description ? `${row.label}\n${row.description}` : row.label));
         if (row.icon) item.iconPath = new vscode.ThemeIcon(row.icon);
         return item;
       }

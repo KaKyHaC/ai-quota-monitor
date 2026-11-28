@@ -79,13 +79,15 @@ function activate(context) {
     codex: { snapshot: storage.get(STORAGE.codex) },
     google: { snapshot: storage.get(STORAGE.google), manual: storage.get(STORAGE.manual, []) }
   };
-  for (const source of Object.values(sources)) {
+  for (const [provider, source] of Object.entries(sources)) {
+    if (vscode.workspace.getConfiguration('aiQuotaMonitor').get(`${provider}Mode`, 'auto') === 'off') source.available = false;
     if (source.snapshot) source.error = t('Сохранённый снимок · ожидаем обновления.');
   }
   const providers = createProviders(vscode, context.extensionPath);
   const view = createView(context, () => sources);
   let lastPoll = -Infinity;
   let inFlight;
+  let repoll = false;
   let disposed = false;
   let sendingAlerts = false;
 
@@ -146,7 +148,8 @@ function activate(context) {
   }
 
   async function poll() {
-    if (inFlight || disposed) return inFlight;
+    if (disposed) return;
+    if (inFlight) { repoll = true; return inFlight; }
     lastPoll = Date.now();
     inFlight = Promise.all(Object.keys(sources).map(updateSource));
     try {
@@ -157,6 +160,7 @@ function activate(context) {
       }
     } finally {
       inFlight = undefined;
+      if (repoll && !disposed) { repoll = false; void poll(); }
     }
   }
 
@@ -185,6 +189,7 @@ function activate(context) {
       try {
         await storage.update(STORAGE.manual, entries);
         sources.google.manual = entries;
+        if (!entries.length) void poll();
         if (entries.length && vscode.workspace.getConfiguration('aiQuotaMonitor').get('googleMode', 'auto') !== 'off') sources.google.available = true;
         view.render();
         void notify();
