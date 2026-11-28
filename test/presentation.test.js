@@ -90,8 +90,10 @@ test('cards show both reset countdowns and individual checkbox state', () => {
     fiveHour: quotaWindow(60, now + 2 * HOUR) };
   const options = { stylesheet: '/chart.css', script: '/chart.js', cspSource: 'https://example.test', now };
   const html = chartHtml([['google', group, true]], options);
-  assert.match(html, /Сброс через 2 д 3 ч/);
-  assert.match(html, /Сброс через 2 ч 0 мин/);
+  const text = html.replace(/<[^>]*>/g, '').replace(/\u00a0/g, ' ');
+  assert.match(text, /⏱ 2 д 3 ч/);
+  assert.match(text, /⏱ 2 ч 0 мин/);
+  assert.match(html, /aria-label="Сброс через 2 ч 0 мин"/);
   assert.match(html, /data-group="group&quot;one" checked/);
   assert.match(html, /<script src="\/chart.js"><\/script>/);
   const missing = chartHtml([['google', { ...group, weekly: quotaWindow(80, null), fiveHour: undefined }, false]], options);
