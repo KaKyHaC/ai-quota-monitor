@@ -2,7 +2,7 @@
   "name": "ai-quota-monitor",
   "displayName": "AI Quotas",
   "description": "Квоты Codex и Antigravity и дневной бюджет в одной панели.",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "publisher": "local-quota-tools",
   "private": true,
   "engines": { "vscode": "^1.90.0" },

@@ -104,15 +104,17 @@ function chartCard(provider, group, selected, now) {
       ${weekTrack}
       <p class="reset">${resetText(group.weekly, now)}</p>
     </div>
-    <div class="chart">${dayPlan(group)}<div class="five-window">${CircularProgressBar(group.fiveHour?.remaining, 'five')}</div></div>
+    <div class="chart"><div class="daily-column">${dayPlan(group)}
     <div class="daily-summary">
       <div class="daily-number"><strong class="tone-day">${percent(daily)}</strong>
         <span class="metric-label">Доступно сегодня</span></div>
       <p class="reset">${group.budget ?
         `${noWrap(`До ${clock.format(group.budget.endsAt)}`)} ${noWrap(`· день ${group.budget.day} из 7`)}` :
         'Нет актуального расчёта'}</p>
-    </div>
-    <p class="reset five-reset">${noWrap('5 ч ·')} ${resetText(group.fiveHour, now)}</p>
+    </div></div>
+    <div class="five-window">${CircularProgressBar(group.fiveHour?.remaining, 'five')}
+      <p class="reset five-reset">${resetText(group.fiveHour, now)}</p>
+    </div></div>
     <footer class="card-footer">
       <label class="status-toggle" title="Показывать в нижней строке">
         <input type="checkbox" data-provider="${escape(provider)}" data-group="${escape(group.id)}" ${selected ? 'checked' : ''}
