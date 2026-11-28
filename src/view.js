@@ -1,30 +1,12 @@
 'use strict';
 
 const vscode = require('vscode');
-const { DAY, HOUR, visibleGroups, planBars } = require('./quota');
-
-const PROVIDERS = { codex: 'Codex', google: 'Antigravity' };
-const PACE = { slow: 'Снизить темп', reserve: 'Можно увеличить темп', normal: 'В пределах бюджета' };
-const FRESHNESS = {
-  live: 'Автоматически', stale: 'Устаревшие данные',
-  manual: 'Введено вручную', 'manual-stale': 'Введено вручную · устарело'
-};
-const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
-const dateTime = new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' });
-
-function age(ms) {
-  const minutes = Math.max(0, Math.floor(ms / 60000));
-  if (ms >= DAY) return `${Math.floor(ms / DAY)} д ${Math.floor((ms % DAY) / HOUR)} ч`;
-  if (ms >= HOUR) return `${Math.floor(ms / HOUR)} ч ${minutes % 60} мин`;
-  return `${minutes} мин`;
-}
-
-function windowDetails(window, now) {
-  if (!window) return 'Нет данных';
-  const reset = window.resetAt ? `Сброс ${dateTime.format(window.resetAt)} · через ${age(window.resetAt - now)}` :
-    'Время сброса не предоставлено';
-  return `Осталось ${number.format(window.remaining)}% · ${reset}`;
-}
+const { visibleGroups, planBars } = require('./quota');
+const { chartHtml } = require('./chart');
+const {
+  PROVIDERS, PROVIDER_ICONS, PACE, FRESHNESS, number, dateTime, age, percent, windowDetails,
+  quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon
+} = require('./presentation');
 
 function chooseGroup(provider, groups) {
   const candidates = provider === 'google' ? groups.filter((group) => /gemini/i.test(`${group.id} ${group.name}`)) : groups;
@@ -73,54 +55,66 @@ function providerRows(provider, source, now) {
 }
 
 function setStatus(item, provider, source, now) {
-  const groups = visibleGroups(source, now);
-  const group = chooseGroup(provider, groups);
-  const display = provider === 'google' ? 'Gemini' : 'Codex';
-  const paceIcon = { slow: '$(warning) ', reserve: '$(arrow-up) ' }[group?.budget?.pace];
-  const icon = paceIcon ?? (group?.freshness === 'live' ? '' :
-    group?.freshness === 'manual' ? '$(edit) ' : '$(history) ');
-  const format = (window) => window ? `${number.format(window.remaining)}%` : '—';
-  const label = group && provider === 'google' && !/^gemini(?: models)?$/i.test(group.name) ? group.name : display;
-  const safeLabel = label.replace(/\$\(/g, '(');
-  const bars = planBars(group ?? {});
-  const blocks = bars ? bars.map((bar) => bar.elapsed ? '·' : '▁▂▃▄▅▆▇█'[Math.round(bar.fraction * 7)]).join('') : '·······';
+  const group = chooseGroup(provider, visibleGroups(source, now));
+  const label = group?.name ?? (provider === 'google' ? 'Gemini' : PROVIDERS[provider]);
   const five = group?.fiveHour?.remaining;
-  const circle = five === undefined ? '◌' : five < 12.5 ? '○' : five < 37.5 ? '◔' : five < 62.5 ? '◑' : five < 87.5 ? '◕' : '●';
-  const daily = group?.budget?.available;
-  const severity = daily !== undefined && daily <= 0 || five !== undefined && five < 20 ? 'red' :
-    daily !== undefined && daily < (100 / 7) * 0.25 || five !== undefined && five <= 50 ? 'yellow' : 'green';
-  item.color = (group?.freshness === 'live' || group?.freshness === 'manual') && (group?.budget || group?.fiveHour) ? new vscode.ThemeColor({ red: 'charts.red', yellow: 'charts.yellow', green: 'charts.green' }[severity]) : undefined;
-  item.text = `${icon}${safeLabel} ${blocks} ${circle}${format(group?.fiveHour)}`;
-  item.tooltip = group ? [group.name, `5 часов · ${windowDetails(group.fiveHour, now)}`,
-    `Неделя · ${windowDetails(group.weekly, now)}`, group.budget && PACE[group.budget.pace],
-    `${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)} · ${age(now - group.observedAt)} назад`,
-    group.budget && `День ${group.budget.day} из 7 · доступно ${number.format(group.budget.available)} п. п. до ${dateTime.format(group.budget.endsAt)}`,
-    'Столбцы — остаток по дневному плану, слева направо дни цикла. Точка — прошедший день. Круг и процент — остаток на 5 часов.',
-    'Зелёный — запас достаточен, жёлтый — запас снижается, красный — дневной бюджет исчерпан или в пятичасовом окне менее 20%.',
-    'Нажмите, чтобы открыть подробную сводку.', source.error].filter(Boolean).join('\n') : source.error || 'Ожидаем первое обновление.';
+  const severity = highestQuotaLevel(quotaLevels(group));
+  item.color = severity ? new vscode.ThemeColor(`charts.${severity}`) : undefined;
+  item.text = `${icon(PROVIDER_ICONS[provider])} ${planIcons(planBars(group ?? {}))} ${ringIcon(five)} ${percent(five)}`;
+
+  const weekDetails = `Неделя · ${windowDetails(group?.weekly, now)}`;
+  const dailyDetails = group?.budget ?
+    `День ${group.budget.day} из 7 · доступно ${number.format(group.budget.available)} п. п. до ${dateTime.format(group.budget.endsAt)}` :
+    'Дневной бюджет · нет актуального расчёта';
+  const fiveDetails = `5 часов · ${windowDetails(group?.fiveHour, now)}`;
+  const freshness = group && `${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)} · ${age(now - group.observedAt)} назад`;
+  item.accessibilityInformation = {
+    label: [label, weekDetails, dailyDetails, fiveDetails, freshness].filter(Boolean).join('. '),
+    role: 'button'
+  };
+  item.tooltip = [
+    label, weekDetails, dailyDetails, fiveDetails, freshness,
+    group?.budget && PACE[group.budget.pace], source.error,
+    !group && !source.error && 'Ожидаем первое обновление.',
+    'Метка выделяет текущий день. Точка обозначает прошедший день.',
+    'Цвет показывает самый срочный из трёх лимитов.',
+    'Нажмите, чтобы открыть обзор.'
+  ].filter(Boolean).join('\n');
 }
 
 function createView(context, readSources) {
   const changes = new vscode.EventEmitter();
   const summaryId = 'aiQuotaMonitor.summary';
+  const chartId = 'aiQuotaMonitor.chart';
+  const media = vscode.Uri.joinPath(context.extensionUri, 'media');
   let chartView;
-  const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-  function renderChart() {
+  let lastChartHtml;
+
+  function renderChart(sources, now) {
     if (!chartView) return;
-    const now = Date.now();
-    const sections = Object.entries(readSources()).flatMap(([provider, source]) => visibleGroups(source, now).map((group) => {
-      const bars = planBars(group);
-      const five = group.fiveHour?.remaining;
-      const fiveColor = five === undefined ? 'var(--vscode-descriptionForeground)' : five < 20 ? 'var(--vscode-charts-red)' : five <= 50 ? 'var(--vscode-charts-yellow)' : 'var(--vscode-charts-green)';
-      const dayColor = group.budget?.available <= 0 ? 'var(--vscode-charts-red)' : group.budget?.available < (100 / 7) * .25 ? 'var(--vscode-charts-yellow)' : 'var(--vscode-charts-green)';
-      const barHtml = bars ? bars.map((bar) => `<div class="column${bar.current ? ' current' : ''}"><div class="track"><div class="fill" style="height:${Math.round(bar.fraction * 100)}%;background:${bar.elapsed ? 'var(--vscode-descriptionForeground)' : dayColor}"></div></div><small>${bar.day}</small></div>`).join('') : '<span>Нет актуального дневного плана</span>';
-      const ring = five === undefined ? '—' : `${number.format(five)}%`;
-      return `<section><h3>${escape(PROVIDERS[provider])} · ${escape(group.name)}</h3><div class="chart"><div class="bars">${barHtml}</div><div class="ring" style="--ring-color:${fiveColor};--ring-value:${five ?? 0}%"><span>${escape(ring)}</span></div></div><div class="caption">Дни цикла · выделен текущий <span>5 часов</span></div><p>${escape(FRESHNESS[group.freshness])} · ${escape(dateTime.format(group.observedAt))}</p></section>`;
-    }));
-    chartView.webview.html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{font-family:var(--vscode-font-family);color:var(--vscode-foreground);padding:0 12px}section{border-bottom:1px solid var(--vscode-panel-border);padding:8px 0 12px}h3{font-size:12px;margin:6px 0 12px}.chart{display:flex;align-items:center;justify-content:space-between;gap:12px}.bars{display:flex;gap:4px;height:54px;align-items:end}.column{width:13px;text-align:center;opacity:.8}.column.current{opacity:1;outline:1px solid var(--vscode-focusBorder);outline-offset:2px}.track{height:36px;background:var(--vscode-editorWidget-background);display:flex;align-items:end}.fill{width:100%;min-height:1px}small{font-size:10px}.ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ring-color) var(--ring-value),var(--vscode-editorWidget-background) 0)}.ring span{width:40px;height:40px;border-radius:50%;background:var(--vscode-sideBar-background);display:grid;place-items:center;font-size:10px}.caption{display:flex;justify-content:space-between;font-size:10px;margin-top:8px;color:var(--vscode-descriptionForeground)}p{font-size:10px;color:var(--vscode-descriptionForeground);margin:8px 0 0}</style></head><body>${sections.join('') || '<p>Ожидаем данные о квотах.</p>'}</body></html>`;
+    const webview = chartView.webview;
+    const groups = Object.entries(sources).flatMap(([provider, source]) =>
+      visibleGroups(source, now).map((group) => [provider, group]));
+    const html = chartHtml(groups, {
+      stylesheet: webview.asWebviewUri(vscode.Uri.joinPath(media, 'chart.css')),
+      cspSource: webview.cspSource
+    });
+    if (html !== lastChartHtml) {
+      webview.html = html;
+      lastChartHtml = html;
+    }
   }
-  const chart = vscode.window.registerWebviewViewProvider('aiQuotaMonitor.chart', {
-    resolveWebviewView(view) { chartView = view; renderChart(); view.onDidDispose(() => { chartView = undefined; }); }
+
+  const chart = vscode.window.registerWebviewViewProvider(chartId, {
+    resolveWebviewView(view) {
+      chartView = view;
+      lastChartHtml = undefined;
+      view.webview.options = { localResourceRoots: [media] };
+      renderChart(readSources(), Date.now());
+      view.onDidDispose(() => {
+        if (chartView === view) chartView = undefined;
+      });
+    }
   });
   const tree = vscode.window.createTreeView(summaryId, {
     showCollapseAll: true,
@@ -146,7 +140,7 @@ function createView(context, readSources) {
   const status = Object.fromEntries(Object.keys(PROVIDERS).map((provider, index) => {
     const item = vscode.window.createStatusBarItem(`aiQuotaMonitor.${provider}`, vscode.StatusBarAlignment.Left, 60 - index);
     item.name = `AI Quotas · ${PROVIDERS[provider]}`;
-    item.command = `${summaryId}.focus`;
+    item.command = `${chartId}.focus`;
     item.show();
     return [provider, item];
   }));
@@ -155,8 +149,9 @@ function createView(context, readSources) {
   return {
     render() {
       const now = Date.now();
-      for (const [provider, source] of Object.entries(readSources())) setStatus(status[provider], provider, source, now);
-      renderChart();
+      const sources = readSources();
+      for (const [provider, source] of Object.entries(sources)) setStatus(status[provider], provider, source, now);
+      renderChart(sources, now);
       changes.fire();
     }
   };

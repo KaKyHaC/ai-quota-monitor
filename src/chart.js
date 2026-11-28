@@ -19,7 +19,7 @@ function progressAttributes(value, label, valueText = percent(value)) {
   return `role="progressbar" aria-label="${label}" aria-valuenow="${value}" aria-valuetext="${valueText}"`;
 }
 
-function circularProgressBar(value, level) {
+function CircularProgressBar(value, level) {
   const attributes = value === undefined ? 'role="img" aria-label="5 часов · нет данных"' :
     progressAttributes(value, '5 часов');
   const arc = value > 0 ? `<circle class="ring-fill" cx="30" cy="30" r="26" pathLength="100"
@@ -76,7 +76,7 @@ function chartCard(provider, group) {
         <strong class="tone-${levels.week}">${percent(week)}</strong></div>
       ${weekTrack}
     </div>
-    <div class="chart">${dayPlan(group, levels)}${circularProgressBar(group.fiveHour?.remaining, levels.five)}</div>
+    <div class="chart">${dayPlan(group, levels)}${CircularProgressBar(group.fiveHour?.remaining, levels.five)}</div>
     <p class="freshness">${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}</p>
   </article>`;
 }

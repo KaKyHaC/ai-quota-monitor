@@ -52,16 +52,21 @@ h3 > span:last-child {
   font: 16px / 1 "AI Quotas Icons";
 }
 
-.tone-red { color: var(--vscode-charts-red, var(--vscode-errorForeground)); }
-.tone-yellow { color: var(--vscode-charts-yellow, var(--vscode-editorWarning-foreground)); }
-.tone-green { color: var(--vscode-charts-green, var(--vscode-foreground)); }
-.tone-neutral { color: var(--muted); }
+.tone-red { --tone: var(--vscode-charts-red, var(--vscode-errorForeground)); }
+.tone-yellow { --tone: var(--vscode-charts-yellow, var(--vscode-editorWarning-foreground)); }
+.tone-green { --tone: var(--vscode-charts-green, var(--vscode-foreground)); }
+.tone-neutral { --tone: var(--muted); }
+:is(.tone-red, .tone-yellow, .tone-green, .tone-neutral) { color: var(--tone); }
 
 .week-label, .daily-number {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 6px;
+}
+
+.week-label strong, .daily-number strong {
+  color: color-mix(in srgb, var(--tone) 60%, var(--vscode-foreground));
 }
 
 .metric-label, .freshness, .unavailable { color: var(--vscode-descriptionForeground); }

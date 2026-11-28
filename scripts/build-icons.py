@@ -94,10 +94,9 @@ def build():
     characters = {}
     contributions = {}
     for codepoint, (name, description, width, contours) in enumerate(icons(), start=0xE000):
-        outline = glyph(contours)
-        glyphs[name] = outline
-        metrics[name] = (width * UNITS_PER_PIXEL, min(x for contour in contours for x, _ in contour) * UNITS_PER_PIXEL)
-        metrics[name] = (metrics[name][0], round(metrics[name][1]))
+        glyphs[name] = glyph(contours)
+        left = min(x for contour in contours for x, _ in contour)
+        metrics[name] = (width * UNITS_PER_PIXEL, round(left * UNITS_PER_PIXEL))
         characters[codepoint] = name
         contributions[f"ai-quota-{name}"] = {
             "description": description,

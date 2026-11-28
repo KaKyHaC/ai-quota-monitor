@@ -1,0 +1,66 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { DAILY_SHARE, DAY, HOUR, WEEK, dailyBudget, planBars, quotaWindow } = require('../src/quota');
+const { quotaLevels, highestQuotaLevel, planIcons, ringIcon, PROVIDER_ICONS } = require('../src/presentation');
+const { chartHtml } = require('../src/chart');
+const { contributes: { icons } } = require('../package.json');
+
+test('quota colors are independent and reserve the status bar color for the highest severity', () => {
+  const group = {
+    freshness: 'manual',
+    weekly: { remaining: 50 },
+    fiveHour: { remaining: 19.9 },
+    budget: { available: DAILY_SHARE / 4 }
+  };
+  assert.deepEqual(quotaLevels(group), { week: 'yellow', day: 'green', five: 'red' });
+  assert.equal(highestQuotaLevel(quotaLevels(group)), 'red');
+
+  group.weekly.remaining = 50.1;
+  group.fiveHour.remaining = 20;
+  group.budget.available = DAILY_SHARE / 4 - .1;
+  assert.deepEqual(quotaLevels(group), { week: 'green', day: 'yellow', five: 'yellow' });
+  group.budget.available = 0;
+  assert.equal(quotaLevels(group).day, 'red');
+  assert.equal(quotaLevels({ freshness: 'live' }).week, 'neutral');
+  assert.deepEqual(quotaLevels({ ...group, freshness: 'stale' }), { week: 'neutral', day: 'neutral', five: 'neutral' });
+});
+
+test('status charts resolve icons for zero, full, elapsed, current and unavailable values', () => {
+  const now = Date.UTC(2026, 10, 28);
+  const weekly = quotaWindow(80, now + WEEK);
+  const parts = planIcons(planBars({ weekly, budget: dailyBudget(weekly, now + DAY) }));
+  assert.ok(parts.startsWith('$(ai-quota-bar-elapsed)$(ai-quota-bar-current-5)'));
+  assert.equal(parts.match(/\$\(/g).length, 7);
+  const missing = planIcons(undefined);
+  assert.equal(missing, '$(ai-quota-bar-missing)'.repeat(7));
+  assert.equal(ringIcon(0), '$(ai-quota-ring-0)');
+  assert.equal(ringIcon(100), '$(ai-quota-ring-20)');
+  assert.notEqual(ringIcon(0.1), ringIcon(0));
+  assert.notEqual(ringIcon(99.9), ringIcon(100));
+
+  const circleIcons = [undefined, ...Array.from({ length: 21 }, (_, step) => step * 5)].map(ringIcon);
+  const statusIcons = [parts, missing, ...circleIcons].join('').matchAll(/\$\(([^)]+)\)/g);
+  for (const [, id] of statusIcons) assert.ok(icons[id], id);
+  for (const id of Object.values(PROVIDER_ICONS)) assert.ok(icons[id], id);
+});
+
+test('webview preserves exact arc values and distinguishes empty, full and unavailable circles', () => {
+  const observedAt = Date.UTC(2026, 10, 28);
+  const webview = { stylesheet: '/chart.css', cspSource: 'https://example.test' };
+  const render = (remaining) => chartHtml([['google', {
+    name: 'Gemini <Test>', freshness: 'live', observedAt, fiveHour: quotaWindow(remaining, observedAt + HOUR)
+  }]], webview);
+
+  const partial = render(37.6);
+  assert.match(partial, /aria-valuenow="37\.6"/);
+  assert.match(partial, /stroke-dasharray="37\.6 100"/);
+  assert.match(partial, /Gemini &lt;Test&gt;/);
+  assert.match(render(0), /aria-valuenow="0"/);
+  assert.doesNotMatch(render(0), /class="ring-fill"/);
+  assert.match(render(100), /class="ring-fill"/);
+  assert.doesNotMatch(render(100), /stroke-dasharray/);
+  assert.match(render(undefined), /class="ring-track missing"/);
+  assert.doesNotMatch(render(undefined), /class="ring-fill"/);
+});
