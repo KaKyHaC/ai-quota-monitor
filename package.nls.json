@@ -8,5 +8,9 @@
   "config.codexPath": "Absolute path to Codex CLI. By default, use the OpenAI extension CLI or PATH.",
   "config.agyPath": "Absolute path to Antigravity CLI. By default, use ~/.gemini/bin/agy or PATH.",
   "config.codexMode": "Codex: automatically detect, always show errors, or disable.",
-  "config.googleMode": "Antigravity: automatically detect, always show errors, or disable."
+  "config.googleMode": "Antigravity: automatically detect, always show errors, or disable.",
+  "config.language": "AI Quotas interface language. Reload the window to apply; command and settings labels follow the IDE language.",
+  "config.language.auto": "Automatic (IDE language)",
+  "config.language.ru": "Русский",
+  "config.language.en": "English"
 }

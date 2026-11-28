@@ -126,6 +126,7 @@ function createView(context, readSources) {
   const chart = vscode.window.registerWebviewViewProvider(chartId, {
     resolveWebviewView(view) {
       chartView = view;
+      view.title = t('view.overview');
       lastChartHtml = undefined;
       view.webview.options = { enableScripts: true, localResourceRoots: [media] };
       view.webview.onDidReceiveMessage((message) => {
@@ -168,6 +169,7 @@ function createView(context, readSources) {
       }
     }
   });
+  tree.title = t('view.summary');
   context.subscriptions.push(tree, chart, changes, {
     dispose() {
       for (const item of status.values()) item.dispose();

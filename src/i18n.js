@@ -6,7 +6,11 @@ const catalogs = {
   ru: require('./locales/ru.json')
 };
 let language = 'ru';
-try { language = require('vscode').env?.language ?? 'en'; } catch { /* standalone tests */ }
+try {
+  const vscode = require('vscode');
+  const setting = vscode.workspace?.getConfiguration('aiQuotaMonitor').get('language', 'auto') ?? 'auto';
+  language = setting === 'auto' ? (vscode.env?.language ?? 'en') : setting;
+} catch { /* standalone tests */ }
 const requestedLanguage = language.toLowerCase().split('-')[0];
 const locale = Object.hasOwn(catalogs, requestedLanguage) ? requestedLanguage : 'en';
 

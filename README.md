@@ -7,7 +7,7 @@ The extension automatically detects the supported CLIs and hides unavailable pro
 
 Codex requires a signed-in Codex CLI. Antigravity requires `agy` 1.1.11 or later signed into the same Google account as the IDE. Set **Codex Path** or **Agy Path** to an absolute executable path if automatic detection fails. Snapshots and notification state are stored in the local IDE profile. Quotas refresh every five minutes while the window is active.
 
-The interface follows the IDE display language: Russian for Russian, English for other languages. macOS, Linux and Windows paths are supported; platform compatibility still requires testing on each platform.
+The interface language can be selected in **AI Quotas: Language** (automatic, Russian or English). Reload the window to apply changes. In automatic mode it follows the IDE language. Command titles and settings descriptions follow the IDE language. macOS, Linux and Windows paths are supported; platform compatibility still requires testing on each platform.
 
 ## Build / Сборка
 
@@ -50,7 +50,7 @@ npx @vscode/vsce package --allow-missing-repository
 
 Расширение автоматически ищет Codex CLI и Antigravity CLI и скрывает отсутствующие источники. В настройках **Codex Mode** и **Google Mode** можно отключить источник или всегда показывать ошибки. Наличие CLI не гарантирует, что выполнен вход или доступны квоты. Группы отражают ответ провайдера, а не факт использования отдельной модели. Ручной ввод Antigravity доступен даже без CLI.
 
-Язык интерфейса определяется языком IDE: русский или английский. Предусмотрены пути macOS, Linux и Windows; фактическую совместимость необходимо проверить на каждой платформе.
+Язык интерфейса можно выбрать в настройке **AI Quotas: Language**: автоматически, русский или английский. Для применения перезагрузите окно. Названия команд и описания настроек зависят от языка IDE. Предусмотрены пути macOS, Linux и Windows; фактическую совместимость необходимо проверить на каждой платформе.
 
 ## Adding a language / Добавление языка
 

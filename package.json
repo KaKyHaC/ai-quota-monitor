@@ -2,7 +2,7 @@
   "name": "ai-quota-monitor",
   "displayName": "AI Quotas",
   "description": "%extension.description%",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "publisher": "local-quota-tools",
   "private": true,
   "engines": {
@@ -436,6 +436,22 @@
           "default": "auto",
           "scope": "application",
           "description": "%config.googleMode%"
+        },
+        "aiQuotaMonitor.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "ru",
+            "en"
+          ],
+          "enumItemLabels": [
+            "%config.language.auto%",
+            "%config.language.ru%",
+            "%config.language.en%"
+          ],
+          "default": "auto",
+          "scope": "application",
+          "description": "%config.language%"
         }
       }
     }

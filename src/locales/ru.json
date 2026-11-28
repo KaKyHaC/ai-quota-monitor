@@ -85,5 +85,9 @@
   "budget.label": "Дневной бюджет",
   "chart.title": "Обзор AI Quotas",
   "common.noData": "Нет данных",
-  "quota.week": "Неделя"
+  "quota.week": "Неделя",
+  "settings.languageReload": "Чтобы применить язык AI Quotas, перезагрузите окно.",
+  "settings.reloadNow": "Перезагрузить окно",
+  "view.overview": "Обзор",
+  "view.summary": "Квоты и дневной бюджет"
 }

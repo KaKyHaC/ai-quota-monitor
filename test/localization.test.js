@@ -88,3 +88,25 @@ test('regional locales select their catalog and unsupported languages fall back 
     execFileSync(process.execPath, ['-e', program], { cwd: require('node:path').join(__dirname, '..') });
   }
 });
+
+test('explicit language overrides the IDE language in text and formatting', () => {
+  for (const [ide, selected, expected, text, formatted] of [
+    ['en-US', 'ru', 'ru', 'Неделя', '1,5'],
+    ['ru-RU', 'en', 'en', 'Week', '1.5'],
+    ['ru-RU', 'auto', 'ru', 'Неделя', '1,5']
+  ]) {
+    const program = `
+      const assert = require('node:assert/strict');
+      const Module = require('node:module');
+      const load = Module._load;
+      const vscode = { env: { language: ${JSON.stringify(ide)} }, workspace: { getConfiguration: () => ({ get: () => ${JSON.stringify(selected)} }) } };
+      Module._load = function(id, ...args) { return id === 'vscode' ? vscode : load.call(this, id, ...args); };
+      const { t, locale } = require('./src/i18n');
+      const { percent } = require('./src/presentation');
+      assert.equal(locale, ${JSON.stringify(expected)});
+      assert.equal(t('quota.week'), ${JSON.stringify(text)});
+      assert.equal(percent(1.5), ${JSON.stringify(formatted)} + '%');
+    `;
+    execFileSync(process.execPath, ['-e', program], { cwd: require('node:path').join(__dirname, '..') });
+  }
+});

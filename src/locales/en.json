@@ -85,5 +85,9 @@
   "budget.label": "Daily budget",
   "chart.title": "AI Quotas overview",
   "common.noData": "No data",
-  "quota.week": "Week"
+  "quota.week": "Week",
+  "settings.languageReload": "Reload the window to apply the AI Quotas language.",
+  "settings.reloadNow": "Reload Window",
+  "view.overview": "Overview",
+  "view.summary": "Quotas and daily budget"
 }

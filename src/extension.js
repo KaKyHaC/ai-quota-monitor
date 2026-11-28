@@ -176,6 +176,13 @@ function activate(context) {
     { dispose() { disposed = true; clearInterval(heartbeat); } },
     vscode.window.onDidChangeWindowState(tick),
     vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration('aiQuotaMonitor.language')) {
+        const reload = t('settings.reloadNow');
+        void (async () => {
+          const choice = await vscode.window.showInformationMessage(t('settings.languageReload'), reload);
+          if (choice === reload) await vscode.commands.executeCommand('workbench.action.reloadWindow');
+        })();
+      }
       if (event.affectsConfiguration('aiQuotaMonitor')) void poll();
     }),
     vscode.commands.registerCommand('aiQuotaMonitor.refresh', () => vscode.window.withProgress({

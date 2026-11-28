@@ -6,7 +6,7 @@ The extension automatically detects the supported CLIs and hides unavailable pro
 
 Codex requires a signed-in Codex CLI. Antigravity requires `agy` 1.1.11 or later signed into the same Google account as the IDE. Set **Codex Path** or **Agy Path** to an absolute executable path if automatic detection fails. Snapshots and notification state are stored in the local IDE profile. Quotas refresh every five minutes while the window is active.
 
-The interface follows the IDE display language: Russian for Russian, English for other languages. macOS, Linux and Windows paths are supported; platform compatibility still requires testing on each platform.
+The interface language can be selected in **AI Quotas: Language** (automatic, Russian or English). Reload the window to apply changes. In automatic mode it follows the IDE language. Command titles and settings descriptions follow the IDE language. macOS, Linux and Windows paths are supported; platform compatibility still requires testing on each platform.
 
 ## Build
 
