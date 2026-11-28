@@ -72,6 +72,9 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .week-track.missing { border: 1px dashed var(--muted); background: transparent; }
 .week-fill, .bar-fill { background: currentColor; border-radius: inherit; }
 .week-fill { height: 100%; }
+.week-meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.week-meta .reset { margin: 6px 0 0; }
+.day-meta { margin-top: 6px; margin-left: auto; color: var(--muted); font-size: 11px; line-height: 1.45; white-space: nowrap; text-align: right; }
 
 .chart {
   display: grid;
@@ -128,7 +131,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .ring span { color: color-mix(in srgb, var(--tone) 65%, var(--vscode-foreground)); font-size: 18px; font-weight: 600; letter-spacing: -.4px; }
 .reset { margin: 6px 0 0; font-size: 11px; line-height: 1.45; }
 .freshness, .unavailable { margin: 0; font-size: 11px; line-height: 1.45; }
-.card-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.card-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: -8px 0 -8px; padding-top: 6px; border-top: 1px solid var(--border); }
 .freshness { flex: 0 1 auto; margin-left: auto; white-space: nowrap; }
 .refresh-icon { font-size: 15px; vertical-align: -1px; }
 .freshness.stale { white-space: normal; color: var(--vscode-editorWarning-foreground); }

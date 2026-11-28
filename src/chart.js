@@ -102,15 +102,16 @@ function chartCard(provider, group, selected, now) {
       <div class="week-label" aria-hidden="true"><strong class="tone-week">${percent(week)}</strong>
         <span class="metric-label">Осталось на неделю</span></div>
       ${weekTrack}
-      <p class="reset">${resetText(group.weekly, now)}</p>
+      <div class="week-meta">
+        <span class="reset">${resetText(group.weekly, now)}</span>
+        ${group.budget ? `<span class="day-meta" title="Текущий день цикла заканчивается ${dateTime.format(group.budget.endsAt)}">${noWrap(`День ${group.budget.day}/7`)} ${noWrap(`до ${clock.format(group.budget.endsAt)}`)}</span>` : ''}
+      </div>
     </div>
     <div class="chart"><div class="daily-column">${dayPlan(group)}
     <div class="daily-summary">
       <div class="daily-number"><strong class="tone-day">${percent(daily)}</strong>
         <span class="metric-label">Доступно сегодня</span></div>
-      <p class="reset">${group.budget ?
-        `${noWrap(`До ${clock.format(group.budget.endsAt)}`)} ${noWrap(`· день ${group.budget.day} из 7`)}` :
-        'Нет актуального расчёта'}</p>
+      ${group.budget ? '' : '<p class="reset">Нет актуального расчёта</p>'}
     </div></div>
     <div class="five-window">${CircularProgressBar(group.fiveHour?.remaining, 'five')}
       <p class="reset five-reset">${resetText(group.fiveHour, now)}</p>
