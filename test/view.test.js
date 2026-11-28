@@ -1,0 +1,69 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Module = require('node:module');
+
+test('per-group status selections persist and restore independently', async () => {
+  const original = Module._load;
+  let provider;
+  const items = [];
+  const vscode = {
+    EventEmitter: class { event() {} fire() {} dispose() {} },
+    ThemeColor: class { constructor(id) { this.id = id; } },
+    TreeItem: class {},
+    TreeItemCollapsibleState: { None: 0, Expanded: 1, Collapsed: 2 },
+    StatusBarAlignment: { Left: 1 },
+    Uri: { joinPath: (...parts) => parts.join('/') },
+    window: {
+      registerWebviewViewProvider(id, value) { provider = value; return { dispose() {} }; },
+      createTreeView() { return { dispose() {} }; },
+      createStatusBarItem(id) {
+        const item = { id, show() { this.shown = true; }, dispose() { this.disposed = true; } };
+        items.push(item);
+        return item;
+      },
+      showWarningMessage() {}
+    }
+  };
+  let createView;
+  try {
+    Module._load = function(request, ...args) {
+      return request === 'vscode' ? vscode : original.call(this, request, ...args);
+    };
+    ({ createView } = require('../src/view'));
+  } finally {
+    Module._load = original;
+  }
+
+  const now = Date.now();
+  const group = (id, name) => ({ id, name, weekly: { remaining: 80, resetAt: now + 86400000 } });
+  const sources = { google: { snapshot: { observedAt: now, groups: [
+    group('gemini', 'Gemini Models'), group('shared', 'Claude and GPT models')
+  ] } } };
+  const stored = {};
+  const storage = { get(key, fallback) { return stored[key] ?? fallback; },
+    async update(key, value) { stored[key] = value; } };
+  const context = { extensionUri: '/extension', globalState: storage, subscriptions: [] };
+  const view = createView(context, () => sources);
+  view.render();
+  assert.equal(items.filter(item => !item.disposed).length, 1);
+
+  let receive;
+  const webview = { cspSource: 'https://example.test', asWebviewUri: uri => uri,
+    onDidReceiveMessage(callback) { receive = callback; } };
+  provider.resolveWebviewView({ webview, onDidDispose() {} });
+  receive({ type: 'setStatusVisibility', provider: 'google', groupId: 'shared', visible: true });
+  receive({ type: 'setStatusVisibility', provider: 'google', groupId: 'gemini', visible: false });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(items.filter(item => !item.disposed).length, 1);
+  assert.match(items.find(item => !item.disposed).name, /Claude and GPT/);
+  assert.equal(stored['statusVisibility.v1']['["google","shared"]'], true);
+  assert.equal(stored['statusVisibility.v1']['["google","gemini"]'], false);
+
+  for (const subscription of context.subscriptions) subscription.dispose?.();
+  const restored = createView({ ...context, subscriptions: [] }, () => sources);
+  restored.render();
+  assert.equal(items.filter(item => !item.disposed).length, 1);
+  assert.match(items.find(item => !item.disposed).name, /Claude and GPT/);
+});

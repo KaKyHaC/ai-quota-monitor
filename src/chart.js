@@ -2,7 +2,7 @@
 
 const { contributes: { icons } } = require('../package.json');
 const { DAILY_SHARE, planBars } = require('./quota');
-const { PROVIDERS, PROVIDER_ICONS, FRESHNESS, dateTime, percent, quotaLevels } = require('./presentation');
+const { PROVIDERS, FRESHNESS, dateTime, age, percent, quotaLevels, groupIcon } = require('./presentation');
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -11,8 +11,7 @@ function escape(value) {
 }
 
 function providerIcon(provider, group) {
-  const sharedModels = provider === 'google' && /claude/i.test(group.name) && /gpt/i.test(group.name);
-  const id = sharedModels ? 'ai-quota-shared-models' : PROVIDER_ICONS[provider];
+  const id = groupIcon(provider, group);
   const codepoint = icons[id].default.fontCharacter.slice(1);
   return `<span class="provider-icon" aria-hidden="true">&#x${codepoint};</span>`;
 }
@@ -60,7 +59,13 @@ function dayPlan(group, levels) {
   </div>`;
 }
 
-function chartCard(provider, group) {
+function resetText(window, now) {
+  if (!window) return 'Нет данных';
+  if (!window.resetAt) return 'Время сброса неизвестно';
+  return `Сброс через ${age(window.resetAt - now)}`;
+}
+
+function chartCard(provider, group, selected, now) {
   const levels = quotaLevels(group);
   const week = group.weekly?.remaining;
   const weekTrack = week === undefined ? '<div class="week-track missing" role="img" aria-label="Неделя · нет данных"></div>' :
@@ -68,27 +73,34 @@ function chartCard(provider, group) {
       <div class="week-fill" style="width:${week}%"></div></div>`;
   const label = group.name === PROVIDERS[provider] ? group.name : `${PROVIDERS[provider]} · ${group.name}`;
   return `<article class="card" aria-label="${escape(label)}">
-    <h3 title="${escape(label)}">${providerIcon(provider, group)}<span>${escape(group.name)}</span></h3>
+    <div class="card-header"><h3 title="${escape(label)}">${providerIcon(provider, group)}<span>${escape(group.name)}</span></h3>
+      <label class="status-toggle" title="Показывать в нижней строке">
+        <input type="checkbox" data-provider="${escape(provider)}" data-group="${escape(group.id)}" ${selected ? 'checked' : ''}
+          aria-label="Показывать ${escape(label)} в нижней строке">
+        <span>В строке</span>
+      </label></div>
     <div class="week">
       <div class="week-label" aria-hidden="true"><span class="metric-label">Неделя</span>
         <strong class="tone-${levels.week}">${percent(week)}</strong></div>
       ${weekTrack}
+      <p class="reset">${resetText(group.weekly, now)}</p>
     </div>
-    <div class="chart">${dayPlan(group, levels)}${CircularProgressBar(group.fiveHour?.remaining, levels.five)}</div>
+    <div class="chart">${dayPlan(group, levels)}<div class="five-window">${CircularProgressBar(group.fiveHour?.remaining, levels.five)}
+      <p class="reset">${resetText(group.fiveHour, now)}</p></div></div>
     <p class="freshness">${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}</p>
   </article>`;
 }
 
-function chartHtml(groups, { stylesheet, cspSource }) {
+function chartHtml(groups, { stylesheet, script, cspSource, now = Date.now() }) {
   return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${escape(cspSource)} 'unsafe-inline'; font-src ${escape(cspSource)}">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${escape(cspSource)} 'unsafe-inline'; font-src ${escape(cspSource)}; script-src ${escape(cspSource)}">
     <link rel="stylesheet" href="${escape(stylesheet)}">
     <title>Обзор AI Quotas</title>
   </head><body><main aria-label="Обзор AI Quotas">
-    ${groups.map(([provider, group]) => chartCard(provider, group)).join('') ||
+    ${groups.map(([provider, group, selected]) => chartCard(provider, group, selected, now)).join('') ||
       '<p class="unavailable">Ожидаем данные о квотах.</p>'}
-  </main></body></html>`;
+  </main>${script ? `<script src="${escape(script)}"></script>` : ''}</body></html>`;
 }
 
 module.exports = { chartHtml };

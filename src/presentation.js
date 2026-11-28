@@ -12,6 +12,11 @@ const FRESHNESS = {
 const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
 const dateTime = new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' });
 
+function groupIcon(provider, group) {
+  return provider === 'google' && /claude/i.test(group?.name ?? '') && /gpt/i.test(group?.name ?? '') ?
+    'ai-quota-shared-models' : PROVIDER_ICONS[provider];
+}
+
 function age(ms) {
   const minutes = Math.max(0, Math.floor(ms / 60000));
   if (ms >= DAY) return `${Math.floor(ms / DAY)} д ${Math.floor((ms % DAY) / HOUR)} ч`;
@@ -81,5 +86,5 @@ function ringIcon(value) {
 
 module.exports = {
   PROVIDERS, PROVIDER_ICONS, PACE, FRESHNESS, number, dateTime, age, percent, windowDetails,
-  isCurrent, quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon
+  isCurrent, quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon, groupIcon
 };

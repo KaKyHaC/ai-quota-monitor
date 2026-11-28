@@ -4,8 +4,8 @@ const vscode = require('vscode');
 const { visibleGroups, planBars } = require('./quota');
 const { chartHtml } = require('./chart');
 const {
-  PROVIDERS, PROVIDER_ICONS, PACE, FRESHNESS, number, dateTime, age, percent, windowDetails,
-  quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon
+  PROVIDERS, PACE, FRESHNESS, number, dateTime, age, percent, windowDetails,
+  quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon, groupIcon
 } = require('./presentation');
 
 function chooseGroup(provider, groups) {
@@ -54,13 +54,12 @@ function providerRows(provider, source, now) {
   return row(provider, PROVIDERS[provider], { children, expanded: true });
 }
 
-function setStatus(item, provider, source, now) {
-  const group = chooseGroup(provider, visibleGroups(source, now));
+function setStatus(item, provider, source, group, now) {
   const label = group?.name ?? (provider === 'google' ? 'Gemini' : PROVIDERS[provider]);
   const five = group?.fiveHour?.remaining;
   const severity = highestQuotaLevel(quotaLevels(group));
   item.color = severity ? new vscode.ThemeColor(`charts.${severity}`) : undefined;
-  item.text = `${icon(PROVIDER_ICONS[provider])} ${planIcons(planBars(group ?? {}))} ${ringIcon(five)} ${percent(five)}`;
+  item.text = `${icon(groupIcon(provider, group))} ${planIcons(planBars(group ?? {}))} ${ringIcon(five)} ${percent(five)}`;
 
   const weekDetails = `Неделя · ${windowDetails(group?.weekly, now)}`;
   const dailyDetails = group?.budget ?
@@ -89,14 +88,32 @@ function createView(context, readSources) {
   const media = vscode.Uri.joinPath(context.extensionUri, 'media');
   let chartView;
   let lastChartHtml;
+  const status = new Map();
+  const visibilityKey = 'statusVisibility.v1';
+  let visibility = context.globalState.get(visibilityKey, {});
+  let pendingSave = Promise.resolve();
+
+  function groupKey(provider, groupId) {
+    return JSON.stringify([provider, groupId]);
+  }
+
+  function selected(provider, group, primary) {
+    return visibility[groupKey(provider, group.id)] ?? group.id === primary?.id;
+  }
+
 
   function renderChart(sources, now) {
     if (!chartView) return;
     const webview = chartView.webview;
-    const groups = Object.entries(sources).flatMap(([provider, source]) =>
-      visibleGroups(source, now).map((group) => [provider, group]));
+    const groups = Object.entries(sources).flatMap(([provider, source]) => {
+      const visible = visibleGroups(source, now);
+      const primary = chooseGroup(provider, visible);
+      return visible.map((group) => [provider, group, selected(provider, group, primary)]);
+    });
     const html = chartHtml(groups, {
       stylesheet: webview.asWebviewUri(vscode.Uri.joinPath(media, 'chart.css')),
+      script: webview.asWebviewUri(vscode.Uri.joinPath(media, 'chart.js')),
+      now,
       cspSource: webview.cspSource
     });
     if (html !== lastChartHtml) {
@@ -109,7 +126,20 @@ function createView(context, readSources) {
     resolveWebviewView(view) {
       chartView = view;
       lastChartHtml = undefined;
-      view.webview.options = { localResourceRoots: [media] };
+      view.webview.options = { enableScripts: true, localResourceRoots: [media] };
+      view.webview.onDidReceiveMessage((message) => {
+        const sources = readSources();
+        if (message?.type !== 'setStatusVisibility' || typeof message.visible !== 'boolean' ||
+            !Object.hasOwn(sources, message.provider) ||
+            !visibleGroups(sources[message.provider], Date.now()).some((group) => group.id === message.groupId)) return;
+        const key = groupKey(message.provider, message.groupId);
+        visibility = { ...visibility, [key]: message.visible };
+        const snapshot = visibility;
+        render();
+        pendingSave = pendingSave.then(() => context.globalState.update(visibilityKey, snapshot)).catch(() => {
+          void vscode.window.showWarningMessage('AI Quotas · Не удалось сохранить выбор нижней строки.');
+        });
+      }, undefined, context.subscriptions);
       renderChart(readSources(), Date.now());
       view.onDidDispose(() => {
         if (chartView === view) chartView = undefined;
@@ -137,24 +167,47 @@ function createView(context, readSources) {
       }
     }
   });
-  const status = Object.fromEntries(Object.keys(PROVIDERS).map((provider, index) => {
-    const item = vscode.window.createStatusBarItem(`aiQuotaMonitor.${provider}`, vscode.StatusBarAlignment.Left, 60 - index);
-    item.name = `AI Quotas · ${PROVIDERS[provider]}`;
-    item.command = `${chartId}.focus`;
-    item.show();
-    return [provider, item];
-  }));
-  context.subscriptions.push(tree, chart, changes, ...Object.values(status));
-
-  return {
-    render() {
-      const now = Date.now();
-      const sources = readSources();
-      for (const [provider, source] of Object.entries(sources)) setStatus(status[provider], provider, source, now);
-      renderChart(sources, now);
-      changes.fire();
+  context.subscriptions.push(tree, chart, changes, {
+    dispose() {
+      for (const item of status.values()) item.dispose();
+      status.clear();
     }
-  };
+  });
+
+  function render() {
+    const now = Date.now();
+    const sources = readSources();
+    const active = new Set();
+    for (const [provider, source] of Object.entries(sources)) {
+      const groups = visibleGroups(source, now);
+      const primary = chooseGroup(provider, groups);
+      for (const group of groups) {
+        if (!selected(provider, group, primary)) continue;
+        const key = groupKey(provider, group.id);
+        active.add(key);
+        let item = status.get(key);
+        if (!item) {
+          item = vscode.window.createStatusBarItem(`aiQuotaMonitor.group.${encodeURIComponent(key)}`,
+            vscode.StatusBarAlignment.Left, provider === 'codex' ? 60 : 59);
+          item.command = `${chartId}.focus`;
+          status.set(key, item);
+        }
+        item.name = `AI Quotas · ${PROVIDERS[provider]} · ${group.name}`;
+        setStatus(item, provider, source, group, now);
+        item.show();
+      }
+    }
+    for (const [key, item] of status) {
+      if (!active.has(key)) {
+        item.dispose();
+        status.delete(key);
+      }
+    }
+    renderChart(sources, now);
+    changes.fire();
+  }
+
+  return { render };
 }
 
 module.exports = { createView, PROVIDERS, PACE };

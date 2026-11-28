@@ -82,3 +82,20 @@ test('cards distinguish shared models and display daily allowance as a fraction 
     { stylesheet: '/chart.css', cspSource: 'https://example.test' });
   assert.ok(gemini.includes(`&#x${icons['ai-quota-gemini'].default.fontCharacter.slice(1)};`));
 });
+
+test('cards show both reset countdowns and individual checkbox state', () => {
+  const now = Date.UTC(2026, 10, 28);
+  const group = { id: 'group"one', name: 'Models', freshness: 'live', observedAt: now,
+    weekly: quotaWindow(80, now + 2 * DAY + 3 * HOUR),
+    fiveHour: quotaWindow(60, now + 2 * HOUR) };
+  const options = { stylesheet: '/chart.css', script: '/chart.js', cspSource: 'https://example.test', now };
+  const html = chartHtml([['google', group, true]], options);
+  assert.match(html, /Сброс через 2 д 3 ч/);
+  assert.match(html, /Сброс через 2 ч 0 мин/);
+  assert.match(html, /data-group="group&quot;one" checked/);
+  assert.match(html, /<script src="\/chart.js"><\/script>/);
+  const missing = chartHtml([['google', { ...group, weekly: quotaWindow(80, null), fiveHour: undefined }, false]], options);
+  assert.match(missing, /Время сброса неизвестно/);
+  assert.match(missing, /Нет данных/);
+  assert.doesNotMatch(missing, /data-group="group&quot;one" checked/);
+});

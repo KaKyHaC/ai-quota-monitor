@@ -40,6 +40,28 @@ h3 {
   font-weight: 600;
 }
 
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  color: var(--vscode-descriptionForeground);
+  font-size: .85em;
+  cursor: pointer;
+}
+
+.status-toggle input {
+  margin: 0;
+  accent-color: var(--vscode-checkbox-selectBackground, var(--vscode-focusBorder));
+}
+
 h3 > span:last-child {
   min-width: 0;
   overflow: hidden;
@@ -192,6 +214,13 @@ h3 > span:last-child {
 .ring-fill { stroke: currentColor; }
 .ring span { color: var(--vscode-foreground); font-weight: 600; }
 .freshness, .unavailable { margin: 0; }
+.reset {
+  margin: 5px 0 0;
+  color: var(--vscode-descriptionForeground);
+  font-size: .85em;
+  font-variant-numeric: tabular-nums;
+}
+.five-window { display: grid; justify-items: center; }
 
 .vscode-high-contrast .card,
 .vscode-high-contrast-light .card {
