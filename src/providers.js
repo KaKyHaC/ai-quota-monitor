@@ -10,10 +10,13 @@ const MAX_OUTPUT = 1024 * 1024;
 const TIMEOUT = 15000;
 
 class QuotaError extends Error {}
+class MissingExecutable extends QuotaError {}
 
 function findExecutable(override, installed, command) {
-  const candidates = override ? [override] : [...installed, ...(process.env.PATH ?? '')
-    .split(path.delimiter).filter(path.isAbsolute).map((dir) => path.join(dir, command))];
+  const extensions = process.platform === 'win32' ? ['.exe', '.cmd', '.bat', ''] : [''];
+  const names = (base) => extensions.map((ext) => base.toLowerCase().endsWith(ext) && ext ? base : base + ext);
+  const candidates = override ? [override] : [...installed.flatMap(names), ...(process.env.PATH ?? '')
+    .split(path.delimiter).filter(path.isAbsolute).flatMap((dir) => names(path.join(dir, command)))];
   for (const candidate of candidates) {
     if (!path.isAbsolute(candidate)) continue;
     try {
@@ -23,13 +26,20 @@ function findExecutable(override, installed, command) {
       // PATH entries and bundled locations can be absent.
     }
   }
-  throw new QuotaError(override ? `Проверьте абсолютный путь к ${command} в настройках AI Quotas.` :
+  throw new (override ? QuotaError : MissingExecutable)(override ? `Проверьте абсолютный путь к ${command} в настройках AI Quotas.` :
     `Не найден ${command}. Укажите путь в настройках AI Quotas.`);
 }
 
 function readProcess(executable, args, cwd, { onLine, env } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(executable, args, { cwd, env, stdio: [onLine ? 'pipe' : 'ignore', 'pipe', 'pipe'] });
+    const isBatch = process.platform === 'win32' && /\.(cmd|bat)$/i.test(executable);
+    if (isBatch && /[\"%\r\n!&|<>^]/.test(executable)) {
+      reject(new QuotaError('Unsupported characters in CLI path.'));
+      return;
+    }
+    const command = isBatch ? (process.env.ComSpec || 'cmd.exe') : executable;
+    const commandArgs = isBatch ? ['/d', '/s', '/c', `""${executable}" ${args.map((arg) => `"${arg}"`).join(' ')}"`] : args;
+    const child = spawn(command, commandArgs, { cwd, env, windowsVerbatimArguments: isBatch, stdio: [onLine ? 'pipe' : 'ignore', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     let pending = '';
@@ -158,7 +168,7 @@ function createProviders(vscode, cwd) {
       const openai = vscode.extensions.getExtension('openai.chatgpt');
       const bundled = openai ? [path.join(openai.extensionPath, 'bin',
         `${process.platform === 'darwin' ? 'macos' : process.platform}-${process.arch === 'arm64' ? 'aarch64' : 'x86_64'}`,
-        'codex')] : [];
+        process.platform === 'win32' ? 'codex.exe' : 'codex')] : [];
       const executable = findExecutable(config().get('codexPath'), bundled, 'codex');
       const result = await readProcess(executable, ['app-server', '--listen', 'stdio://'], cwd, {
         onLine(line, send) {
@@ -205,4 +215,4 @@ function createProviders(vscode, cwd) {
   };
 }
 
-module.exports = { QuotaError, createProviders, codexGroups, googleGroups, supportsGoogleUsage };
+module.exports = { QuotaError, MissingExecutable, findExecutable, createProviders, codexGroups, googleGroups, supportsGoogleUsage };

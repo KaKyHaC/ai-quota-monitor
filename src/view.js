@@ -1,6 +1,7 @@
 'use strict';
 
 const vscode = require('vscode');
+const { t } = require('./i18n');
 const { visibleGroups, planBars } = require('./quota');
 const { chartHtml } = require('./chart');
 const {
@@ -68,7 +69,7 @@ function setStatus(item, provider, source, group, now) {
   const fiveDetails = `5 часов · ${windowDetails(group?.fiveHour, now)}`;
   const freshness = group && `${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)} · ${age(now - group.observedAt)} назад`;
   item.accessibilityInformation = {
-    label: [label, weekDetails, dailyDetails, fiveDetails, freshness].filter(Boolean).join('. '),
+    label: [label, weekDetails, dailyDetails, fiveDetails, freshness].filter(Boolean).map(t).join('. '),
     role: 'button'
   };
   item.tooltip = [
@@ -78,7 +79,7 @@ function setStatus(item, provider, source, group, now) {
     'Семь столбцов показывают недельный остаток. Расход идёт слева направо, метка выделяет текущий день.',
     'Цвет показывает самый срочный из трёх лимитов.',
     'Нажмите, чтобы открыть обзор.'
-  ].filter(Boolean).join('\n');
+  ].filter(Boolean).map(t).join('\n');
 }
 
 function createView(context, readSources) {
@@ -106,7 +107,7 @@ function createView(context, readSources) {
     if (!chartView) return;
     const webview = chartView.webview;
     const groups = Object.entries(sources).flatMap(([provider, source]) => {
-      const visible = visibleGroups(source, now);
+      const visible = source.available === false ? [] : visibleGroups(source, now);
       const primary = chooseGroup(provider, visible);
       return visible.map((group) => [provider, group, selected(provider, group, primary)]);
     });
@@ -137,7 +138,7 @@ function createView(context, readSources) {
         const snapshot = visibility;
         render();
         pendingSave = pendingSave.then(() => context.globalState.update(visibilityKey, snapshot)).catch(() => {
-          void vscode.window.showWarningMessage('AI Quotas · Не удалось сохранить выбор нижней строки.');
+          void vscode.window.showWarningMessage(t('AI Quotas · Не удалось сохранить выбор нижней строки.'));
         });
       }, undefined, context.subscriptions);
       renderChart(readSources(), Date.now());
@@ -153,15 +154,15 @@ function createView(context, readSources) {
       getChildren(item) {
         if (item) return item.children ?? [];
         const now = Date.now();
-        return Object.entries(readSources()).map(([provider, source]) => providerRows(provider, source, now));
+        return Object.entries(readSources()).filter(([, source]) => source.available !== false).map(([provider, source]) => providerRows(provider, source, now));
       },
       getTreeItem(row) {
         const collapsible = row.children ? row.expanded ? vscode.TreeItemCollapsibleState.Expanded :
           vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None;
-        const item = new vscode.TreeItem(row.label, collapsible);
+        const item = new vscode.TreeItem(t(row.label), collapsible);
         item.id = row.id;
-        item.description = row.description;
-        item.tooltip = row.tooltip ?? (row.description ? `${row.label}\n${row.description}` : row.label);
+        item.description = t(row.description);
+        item.tooltip = t(row.tooltip ?? (row.description ? `${row.label}\n${row.description}` : row.label));
         if (row.icon) item.iconPath = new vscode.ThemeIcon(row.icon);
         return item;
       }
@@ -179,7 +180,7 @@ function createView(context, readSources) {
     const sources = readSources();
     const active = new Set();
     for (const [provider, source] of Object.entries(sources)) {
-      const groups = visibleGroups(source, now);
+      const groups = source.available === false ? [] : visibleGroups(source, now);
       const primary = chooseGroup(provider, groups);
       for (const group of groups) {
         if (!selected(provider, group, primary)) continue;

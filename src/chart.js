@@ -1,5 +1,6 @@
 'use strict';
 
+const { t, locale } = require('./i18n');
 const { contributes: { icons } } = require('../package.json');
 const { DAILY_SHARE, planBars } = require('./quota');
 const { PROVIDERS, FRESHNESS, dateTime, age, percent, isCurrent, groupIcon } = require('./presentation');
@@ -7,10 +8,10 @@ const { PROVIDERS, FRESHNESS, dateTime, age, percent, isCurrent, groupIcon } = r
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 function escape(value) {
-  return String(value).replace(/[&<>"']/g, (char) => entities[char]);
+  return String(value).replace(/[&<>"'А-Яа-яЁё]/g, (char) => entities[char] ?? `&#${char.codePointAt(0)};`);
 }
 
-const clock = new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' });
+const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
 
 function smoothTone(value) {
   if (value === undefined) return 'var(--muted)';
@@ -128,7 +129,7 @@ function chartCard(provider, group, selected, now) {
 }
 
 function chartHtml(groups, { stylesheet, script, cspSource, now = Date.now() }) {
-  return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+  return t(`<!DOCTYPE html><html lang="${locale}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${escape(cspSource)} 'unsafe-inline'; font-src ${escape(cspSource)}; script-src ${escape(cspSource)}">
     <link rel="stylesheet" href="${escape(stylesheet)}">
@@ -136,7 +137,7 @@ function chartHtml(groups, { stylesheet, script, cspSource, now = Date.now() }) 
   </head><body><main aria-label="Обзор AI Quotas">
     ${groups.map(([provider, group, selected]) => chartCard(provider, group, selected, now)).join('') ||
       '<p class="unavailable">Ожидаем данные о квотах.</p>'}
-  </main>${script ? `<script src="${escape(script)}"></script>` : ''}</body></html>`;
+  </main>${script ? `<script src="${escape(script)}"></script>` : ''}</body></html>`);
 }
 
 module.exports = { chartHtml };

@@ -1,16 +1,18 @@
 'use strict';
 
+const { t, locale } = require('./i18n');
 const { DAY, HOUR, DAILY_SHARE } = require('./quota');
 
 const PROVIDERS = { codex: 'Codex', google: 'Antigravity' };
 const PROVIDER_ICONS = { codex: 'ai-quota-codex', google: 'ai-quota-gemini' };
-const PACE = { slow: 'Снизить темп', reserve: 'Можно увеличить темп', normal: 'В пределах бюджета' };
+const PACE = Object.fromEntries(Object.entries({ slow: 'Снизить темп', reserve: 'Можно увеличить темп', normal: 'В пределах бюджета' }).map(([k, v]) => [k, t(v)]));
 const FRESHNESS = {
   live: 'Автоматически', stale: 'Устаревшие данные',
   manual: 'Введено вручную', 'manual-stale': 'Введено вручную · устарело'
 };
-const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
-const dateTime = new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' });
+for (const key of Object.keys(FRESHNESS)) FRESHNESS[key] = t(FRESHNESS[key]);
+const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' });
 
 function groupIcon(provider, group) {
   return provider === 'google' && /claude/i.test(group?.name ?? '') && /gpt/i.test(group?.name ?? '') ?
@@ -19,9 +21,9 @@ function groupIcon(provider, group) {
 
 function age(ms) {
   const minutes = Math.max(0, Math.floor(ms / 60000));
-  if (ms >= DAY) return `${Math.floor(ms / DAY)} д ${Math.floor((ms % DAY) / HOUR)} ч`;
-  if (ms >= HOUR) return `${Math.floor(ms / HOUR)} ч ${minutes % 60} мин`;
-  return `${minutes} мин`;
+  if (ms >= DAY) return t(`${Math.floor(ms / DAY)} д ${Math.floor((ms % DAY) / HOUR)} ч`);
+  if (ms >= HOUR) return t(`${Math.floor(ms / HOUR)} ч ${minutes % 60} мин`);
+  return t(`${minutes} мин`);
 }
 
 function percent(value) {
@@ -29,10 +31,10 @@ function percent(value) {
 }
 
 function windowDetails(window, now) {
-  if (!window) return 'Нет данных';
+  if (!window) return t('Нет данных');
   const reset = window.resetAt ? `Сброс ${dateTime.format(window.resetAt)} · через ${age(window.resetAt - now)}` :
     'Время сброса не предоставлено';
-  return `Осталось ${percent(window.remaining)} · ${reset}`;
+  return t(`Осталось ${percent(window.remaining)} · ${reset}`);
 }
 
 function isCurrent(group) {
