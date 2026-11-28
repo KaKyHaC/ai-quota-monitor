@@ -6,7 +6,7 @@ const { visibleGroups, planBars } = require('./quota');
 const { chartHtml } = require('./chart');
 const {
   PROVIDERS, PACE, FRESHNESS, number, dateTime, age, percent, windowDetails,
-  quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon, groupIcon
+  quotaLevels, highestQuotaLevel, planIcons, ringIcon, statusProviderIcons
 } = require('./presentation');
 
 function chooseGroup(provider, groups) {
@@ -60,7 +60,7 @@ function setStatus(item, provider, source, group, now) {
   const five = group?.fiveHour?.remaining;
   const severity = highestQuotaLevel(quotaLevels(group));
   item.color = severity ? new vscode.ThemeColor(`charts.${severity}`) : undefined;
-  item.text = `${icon(groupIcon(provider, group))} ${planIcons(planBars(group ?? {}))} ${ringIcon(five)} ${percent(five)}`;
+  item.text = `${statusProviderIcons(provider, group)} ${planIcons(planBars(group ?? {}))} ${ringIcon(five)} ${percent(five)}`;
 
   const weekDetails = t('quota.weekDetails', windowDetails(group?.weekly, now));
   const dailyDetails = group?.budget ?

@@ -19,6 +19,17 @@ function groupIcon(provider, group) {
     'ai-quota-shared-models' : PROVIDER_ICONS[provider];
 }
 
+function statusProviderIcons(provider, group) {
+  if (provider === 'google' && /claude/i.test(group?.name ?? '') && /gpt/i.test(group?.name ?? '')) {
+    return icon('ai-quota-brand-claude') + icon('ai-quota-brand-openai');
+  }
+  if (provider === 'codex') return icon('ai-quota-brand-codex');
+  if (provider === 'google' && /gemini/i.test(`${group?.id ?? ''} ${group?.name ?? ''}`)) {
+    return icon('ai-quota-brand-gemini');
+  }
+  return icon(groupIcon(provider, group));
+}
+
 function age(ms) {
   const minutes = Math.max(0, Math.floor(ms / 60000));
   if (ms >= DAY) return t('time.daysHours', Math.floor(ms / DAY), Math.floor((ms % DAY) / HOUR));
@@ -88,5 +99,5 @@ function ringIcon(value) {
 
 module.exports = {
   PROVIDERS, PROVIDER_ICONS, PACE, FRESHNESS, number, dateTime, age, percent, windowDetails,
-  isCurrent, quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon, groupIcon
+  isCurrent, quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon, groupIcon, statusProviderIcons
 };

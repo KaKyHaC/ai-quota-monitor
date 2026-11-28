@@ -2,7 +2,7 @@
   "name": "ai-quota-monitor",
   "displayName": "AI Quotas",
   "description": "%extension.description%",
-  "version": "0.3.13",
+  "version": "0.3.14",
   "publisher": "local-quota-tools",
   "private": true,
   "engines": {
@@ -363,6 +363,34 @@
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E02C"
+        }
+      },
+      "ai-quota-brand-codex": {
+        "description": "Codex brand icon",
+        "default": {
+          "fontPath": "./media/quota-icons.woff",
+          "fontCharacter": "\\E02D"
+        }
+      },
+      "ai-quota-brand-gemini": {
+        "description": "Gemini brand icon",
+        "default": {
+          "fontPath": "./media/quota-icons.woff",
+          "fontCharacter": "\\E02E"
+        }
+      },
+      "ai-quota-brand-claude": {
+        "description": "Claude brand icon",
+        "default": {
+          "fontPath": "./media/quota-icons.woff",
+          "fontCharacter": "\\E02F"
+        }
+      },
+      "ai-quota-brand-openai": {
+        "description": "Openai brand icon",
+        "default": {
+          "fontPath": "./media/quota-icons.woff",
+          "fontCharacter": "\\E030"
         }
       }
     },

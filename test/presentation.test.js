@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { DAILY_SHARE, DAY, HOUR, WEEK, dailyBudget, planBars, quotaWindow } = require('../src/quota');
-const { quotaLevels, highestQuotaLevel, planIcons, ringIcon, PROVIDER_ICONS } = require('../src/presentation');
+const { quotaLevels, highestQuotaLevel, planIcons, ringIcon, PROVIDER_ICONS, statusProviderIcons } = require('../src/presentation');
 const { chartHtml } = require('../src/chart');
 const { contributes: { icons } } = require('../package.json');
 
@@ -121,4 +121,15 @@ test('cards use available local brand images and fall back when an image is miss
     { ...options, brandIcons: { codex: options.brandIcons.codex } });
   assert.doesNotMatch(fallback, /<img class="provider-brand/);
   assert.ok(fallback.includes(`&#x${icons['ai-quota-shared-models'].default.fontCharacter.slice(1)};`));
+});
+
+
+test('status bar uses the corresponding brand glyphs', () => {
+  assert.equal(statusProviderIcons('codex', { name: 'Codex' }), '$(ai-quota-brand-codex)');
+  assert.equal(statusProviderIcons('google', { id: 'gemini', name: 'Gemini Models' }), '$(ai-quota-brand-gemini)');
+  assert.equal(statusProviderIcons('google', { name: 'Claude and GPT models' }),
+    '$(ai-quota-brand-claude)$(ai-quota-brand-openai)');
+  for (const name of ['codex', 'gemini', 'claude', 'openai']) {
+    assert.ok(icons[`ai-quota-brand-${name}`]);
+  }
 });

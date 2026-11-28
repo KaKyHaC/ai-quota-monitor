@@ -3,9 +3,13 @@
 import json
 import math
 from pathlib import Path
+from xml.etree import ElementTree
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.svgLib.path import parse_path
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -92,6 +96,21 @@ def icons():
     ]
 
 
+
+def svg_glyph(name):
+    """Convert the SVG's base path into a monochrome status-bar glyph.
+
+    Gemini's remaining paths are color overlays of the same silhouette.
+    """
+    root = ElementTree.parse(ROOT / "media" / "brands" / f"{name}.svg").getroot()
+    first_path = next(element for element in root.iter() if element.tag.endswith("}path"))
+    pen = TTGlyphPen(None)
+    quadratic_pen = Cu2QuPen(pen, max_err=1, reverse_direction=True)
+    scale = 14 * UNITS_PER_PIXEL / 24
+    transformed = TransformPen(quadratic_pen, (scale, 0, 0, -scale, UNITS_PER_PIXEL, 13 * UNITS_PER_PIXEL))
+    parse_path(first_path.attrib["d"], transformed)
+    return pen.glyph()
+
 def build():
     glyphs = {".notdef": glyph([])}
     metrics = {".notdef": (16 * UNITS_PER_PIXEL, 0)}
@@ -105,6 +124,16 @@ def build():
         contributions[f"ai-quota-{name}"] = {
             "description": description,
             "default": {"fontPath": f"./{FONT_PATH}", "fontCharacter": f"\\{codepoint:04X}"},
+        }
+
+    for index, name in enumerate(("codex", "gemini", "claude", "openai"), start=0xE02D):
+        glyph_name = f"brand-{name}"
+        glyphs[glyph_name] = svg_glyph(name)
+        metrics[glyph_name] = (16 * UNITS_PER_PIXEL, UNITS_PER_PIXEL)
+        characters[index] = glyph_name
+        contributions[f"ai-quota-{glyph_name}"] = {
+            "description": f"{name.title()} brand icon",
+            "default": {"fontPath": f"./{FONT_PATH}", "fontCharacter": f"\\{index:04X}"},
         }
 
     font = FontBuilder(16 * UNITS_PER_PIXEL, isTTF=True)
