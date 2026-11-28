@@ -111,10 +111,13 @@ function createView(context, readSources) {
       const primary = chooseGroup(provider, visible);
       return visible.map((group) => [provider, group, selected(provider, group, primary)]);
     });
+    const brandIcons = Object.fromEntries(['codex', 'openai', 'gemini', 'claude'].map((name) =>
+      [name, webview.asWebviewUri(vscode.Uri.joinPath(media, 'brands', `${name}.svg`))]));
     const html = chartHtml(groups, {
       stylesheet: webview.asWebviewUri(vscode.Uri.joinPath(media, 'chart.css')),
       script: webview.asWebviewUri(vscode.Uri.joinPath(media, 'chart.js')),
       now,
+      brandIcons,
       cspSource: webview.cspSource
     });
     if (html !== lastChartHtml) {

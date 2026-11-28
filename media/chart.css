@@ -51,6 +51,10 @@ h3 > span:last-child {
 }
 
 .provider-icon { flex: none; font: 18px / 1 "AI Quotas Icons"; }
+.provider-brands { display: inline-flex; flex: none; align-items: center; gap: 3px; }
+.provider-brand { display: block; width: 19px; height: 19px; object-fit: contain; }
+.vscode-dark .provider-brand-codex, .vscode-dark .provider-brand-openai,
+.vscode-high-contrast .provider-brand-codex, .vscode-high-contrast .provider-brand-openai { filter: invert(1); }
 
 .tone-week { --tone: var(--week-tone); color: var(--tone); }
 .tone-day { --tone: var(--day-tone); color: var(--tone); }

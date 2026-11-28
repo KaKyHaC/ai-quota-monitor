@@ -53,6 +53,9 @@ test('per-group status selections persist and restore independently', async () =
   const webview = { cspSource: 'https://example.test', asWebviewUri: uri => uri,
     onDidReceiveMessage(callback) { receive = callback; } };
   provider.resolveWebviewView({ webview, onDidDispose() {} });
+  assert.match(webview.html, /brands\/gemini\.svg/);
+  assert.match(webview.html, /brands\/claude\.svg/);
+  assert.match(webview.html, /brands\/openai\.svg/);
   receive({ type: 'setStatusVisibility', provider: 'google', groupId: 'shared', visible: true });
   receive({ type: 'setStatusVisibility', provider: 'google', groupId: 'gemini', visible: false });
   await new Promise(resolve => setImmediate(resolve));

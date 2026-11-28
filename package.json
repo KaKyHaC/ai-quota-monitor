@@ -2,7 +2,7 @@
   "name": "ai-quota-monitor",
   "displayName": "AI Quotas",
   "description": "%extension.description%",
-  "version": "0.3.11",
+  "version": "0.3.13",
   "publisher": "local-quota-tools",
   "private": true,
   "engines": {

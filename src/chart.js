@@ -26,7 +26,14 @@ function noWrap(text) {
   return `<span class="nowrap">${escape(text)}</span>`;
 }
 
-function providerIcon(provider, group) {
+function providerIcon(provider, group, brandIcons) {
+  const isShared = provider === 'google' && /claude/i.test(group?.name ?? '') && /gpt/i.test(group?.name ?? '');
+  const brands = isShared ? ['claude', 'openai'] : provider === 'codex' ? ['codex'] :
+    provider === 'google' && /gemini/i.test(`${group?.id ?? ''} ${group?.name ?? ''}`) ? ['gemini'] : [];
+  if (brands.length && brands.every((name) => brandIcons[name])) {
+    return `<span class="provider-brands" aria-hidden="true">${brands.map((name) =>
+      `<img class="provider-brand provider-brand-${name}" src="${escape(brandIcons[name])}" alt="">`).join('')}</span>`;
+  }
   const id = groupIcon(provider, group);
   const codepoint = icons[id].default.fontCharacter.slice(1);
   return `<span class="provider-icon" aria-hidden="true">&#x${codepoint};</span>`;
@@ -79,7 +86,7 @@ function resetText(window, now) {
   return `<span class="nowrap" title="${escape(t('quota.resetsIn', duration))}" aria-label="${escape(t('quota.resetsIn', duration))}"><span aria-hidden="true">⏱</span> ${duration.replace(/ /g, '\u00a0')}</span>`;
 }
 
-function chartCard(provider, group, selected, now) {
+function chartCard(provider, group, selected, now, brandIcons) {
   const daily = group.budget ? group.budget.available / DAILY_SHARE * 100 : undefined;
   const fresh = isCurrent(group);
   const tones = {
@@ -97,7 +104,7 @@ function chartCard(provider, group, selected, now) {
     `<span class="refresh-icon" aria-hidden="true">↻</span> ${noWrap(t('common.ago', age(now - group.observedAt)))}` :
     FRESHNESS[group.freshness];
   return `<article class="card" style="${toneStyle}" aria-label="${escape(label)}">
-    <div class="card-header"><h3 title="${escape(label)}">${providerIcon(provider, group)}<span>${escape(group.name)}</span></h3>
+    <div class="card-header"><h3 title="${escape(label)}">${providerIcon(provider, group, brandIcons)}<span>${escape(group.name)}</span></h3>
     </div>
     <div class="week">
       <div class="week-label" aria-hidden="true"><strong class="tone-week">${percent(week)}</strong>
@@ -128,14 +135,14 @@ function chartCard(provider, group, selected, now) {
   </article>`;
 }
 
-function chartHtml(groups, { stylesheet, script, cspSource, now = Date.now() }) {
+function chartHtml(groups, { stylesheet, script, cspSource, brandIcons = {}, now = Date.now() }) {
   return `<!DOCTYPE html><html lang="${locale}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${escape(cspSource)} 'unsafe-inline'; font-src ${escape(cspSource)}; script-src ${escape(cspSource)}">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${escape(cspSource)} 'unsafe-inline'; font-src ${escape(cspSource)}; img-src ${escape(cspSource)}; script-src ${escape(cspSource)}">
     <link rel="stylesheet" href="${escape(stylesheet)}">
     <title>${t('chart.title')}</title>
   </head><body><main aria-label="${t('chart.title')}">
-    ${groups.map(([provider, group, selected]) => chartCard(provider, group, selected, now)).join('') ||
+    ${groups.map(([provider, group, selected]) => chartCard(provider, group, selected, now, brandIcons)).join('') ||
       `<p class="unavailable">${t('chart.waitingData')}</p>`}
   </main>${script ? `<script src="${escape(script)}"></script>` : ''}</body></html>`;
 }

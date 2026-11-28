@@ -101,3 +101,24 @@ test('cards show both reset countdowns and individual checkbox state', () => {
   assert.match(missing, /Нет данных/);
   assert.doesNotMatch(missing, /data-group="group&quot;one" checked/);
 });
+
+test('cards use available local brand images and fall back when an image is missing', () => {
+  const group = (id, name) => ({ id, name, freshness: 'live', observedAt: Date.now() });
+  const options = { stylesheet: '/chart.css', cspSource: 'https://example.test', brandIcons: {
+    codex: 'https://example.test/codex.svg', openai: 'https://example.test/openai.svg', gemini: 'https://example.test/gemini.svg', claude: 'https://example.test/claude.svg'
+  } };
+  const html = chartHtml([
+    ['codex', group('codex', 'Codex'), false],
+    ['google', group('gemini', 'Gemini Models'), false],
+    ['google', group('shared', 'Claude and GPT models'), false]
+  ], options);
+  assert.equal((html.match(/provider-brand-codex/g) ?? []).length, 1);
+  assert.equal((html.match(/provider-brand-openai/g) ?? []).length, 1);
+  assert.equal((html.match(/provider-brand-gemini/g) ?? []).length, 1);
+  assert.equal((html.match(/provider-brand-claude/g) ?? []).length, 1);
+  assert.match(html, /img-src https:\/\/example\.test/);
+  const fallback = chartHtml([['google', group('shared', 'Claude and GPT models'), false]],
+    { ...options, brandIcons: { codex: options.brandIcons.codex } });
+  assert.doesNotMatch(fallback, /<img class="provider-brand/);
+  assert.ok(fallback.includes(`&#x${icons['ai-quota-shared-models'].default.fontCharacter.slice(1)};`));
+});
