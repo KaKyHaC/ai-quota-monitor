@@ -33,16 +33,15 @@ function CircularProgressBar(value, level) {
       </svg>
       <span aria-hidden="true">${percent(value)}</span>
     </div>
-    <span class="metric-label" aria-hidden="true">5 ч</span>
+    <span class="metric-label" aria-hidden="true">5 часов</span>
   </div>`;
 }
 
 function dayPlan(group, levels) {
   const bars = planBars(group);
-  if (!bars) return '<p class="unavailable">Дневной план · —</p>';
   const budget = group.budget;
   const remaining = percent(budget ? budget.available / DAILY_SHARE * 100 : undefined);
-  const days = bars.map((bar) => {
+  const days = (bars ?? []).map((bar) => {
     const label = `День ${bar.day}${bar.current ? ', текущий' : ''}`;
     const value = bar.fraction * 100;
     const valueText = `${percent(value)} доли столбца`;
@@ -53,9 +52,10 @@ function dayPlan(group, levels) {
     </li>`;
   });
   return `<div class="day-plan"${budget ? ` title="День ${budget.day} из 7 · до ${dateTime.format(budget.endsAt)}"` : ''}>
-    <ol class="bars" aria-label="Дни цикла">${days.join('')}</ol>
-    <div class="daily-number"><span class="metric-label">День</span>
-      <strong class="tone-${levels.day}">${remaining}</strong></div>
+    ${bars ? `<ol class="bars" aria-label="Дни цикла">${days.join('')}</ol>` : '<p class="unavailable">Дневной план · —</p>'}
+    <div class="daily-number"><strong class="tone-${levels.day}">${remaining}</strong>
+      <span class="metric-label">Доступно сегодня</span></div>
+    <p class="reset">${budget ? `До ${new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' }).format(budget.endsAt)} · день ${budget.day} из 7` : 'Нет актуального расчёта'}</p>
   </div>`;
 }
 
@@ -72,22 +72,26 @@ function chartCard(provider, group, selected, now) {
     `<div class="week-track tone-${levels.week}" ${progressAttributes(week, 'Неделя')}>
       <div class="week-fill" style="width:${week}%"></div></div>`;
   const label = group.name === PROVIDERS[provider] ? group.name : `${PROVIDERS[provider]} · ${group.name}`;
+  const freshness = group.freshness === 'live' ? `Обновлено ${age(now - group.observedAt)} назад` : FRESHNESS[group.freshness];
   return `<article class="card" aria-label="${escape(label)}">
     <div class="card-header"><h3 title="${escape(label)}">${providerIcon(provider, group)}<span>${escape(group.name)}</span></h3>
-      <label class="status-toggle" title="Показывать в нижней строке">
-        <input type="checkbox" data-provider="${escape(provider)}" data-group="${escape(group.id)}" ${selected ? 'checked' : ''}
-          aria-label="Показывать ${escape(label)} в нижней строке">
-        <span>В строке</span>
-      </label></div>
+    </div>
     <div class="week">
-      <div class="week-label" aria-hidden="true"><span class="metric-label">Неделя</span>
-        <strong class="tone-${levels.week}">${percent(week)}</strong></div>
+      <div class="week-label" aria-hidden="true"><strong class="tone-${levels.week}">${percent(week)}</strong>
+        <span class="metric-label">Осталось на неделю</span></div>
       ${weekTrack}
       <p class="reset">${resetText(group.weekly, now)}</p>
     </div>
     <div class="chart">${dayPlan(group, levels)}<div class="five-window">${CircularProgressBar(group.fiveHour?.remaining, levels.five)}
       <p class="reset">${resetText(group.fiveHour, now)}</p></div></div>
-    <p class="freshness">${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}</p>
+    <footer class="card-footer">
+      <label class="status-toggle" title="Показывать в нижней строке">
+        <input type="checkbox" data-provider="${escape(provider)}" data-group="${escape(group.id)}" ${selected ? 'checked' : ''}
+          aria-label="Показывать ${escape(label)} в нижней строке">
+        <span>В нижней строке</span>
+      </label>
+      <p class="freshness${group.freshness.includes('stale') ? ' stale' : ''}" title="${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}">${freshness}</p>
+    </footer>
   </article>`;
 }
 
