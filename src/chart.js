@@ -1,7 +1,7 @@
 'use strict';
 
 const { contributes: { icons } } = require('../package.json');
-const { planBars } = require('./quota');
+const { DAILY_SHARE, planBars } = require('./quota');
 const { PROVIDERS, PROVIDER_ICONS, FRESHNESS, dateTime, percent, quotaLevels } = require('./presentation');
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -10,8 +10,10 @@ function escape(value) {
   return String(value).replace(/[&<>"']/g, (char) => entities[char]);
 }
 
-function providerIcon(provider) {
-  const codepoint = icons[PROVIDER_ICONS[provider]].default.fontCharacter.slice(1);
+function providerIcon(provider, group) {
+  const sharedModels = provider === 'google' && /claude/i.test(group.name) && /gpt/i.test(group.name);
+  const id = sharedModels ? 'ai-quota-shared-models' : PROVIDER_ICONS[provider];
+  const codepoint = icons[id].default.fontCharacter.slice(1);
   return `<span class="provider-icon" aria-hidden="true">&#x${codepoint};</span>`;
 }
 
@@ -40,7 +42,7 @@ function dayPlan(group, levels) {
   const bars = planBars(group);
   if (!bars) return '<p class="unavailable">Дневной план · —</p>';
   const budget = group.budget;
-  const remaining = percent(budget?.available);
+  const remaining = percent(budget ? budget.available / DAILY_SHARE * 100 : undefined);
   const days = bars.map((bar) => {
     const label = `День ${bar.day}${bar.current ? ', текущий' : ''}`;
     const value = bar.fraction * 100;
@@ -66,7 +68,7 @@ function chartCard(provider, group) {
       <div class="week-fill" style="width:${week}%"></div></div>`;
   const label = group.name === PROVIDERS[provider] ? group.name : `${PROVIDERS[provider]} · ${group.name}`;
   return `<article class="card" aria-label="${escape(label)}">
-    <h3 title="${escape(label)}">${providerIcon(provider)}<span>${escape(group.name)}</span></h3>
+    <h3 title="${escape(label)}">${providerIcon(provider, group)}<span>${escape(group.name)}</span></h3>
     <div class="week">
       <div class="week-label" aria-hidden="true"><span class="metric-label">Неделя</span>
         <strong class="tone-${levels.week}">${percent(week)}</strong></div>

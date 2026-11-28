@@ -2,7 +2,7 @@
   "name": "ai-quota-monitor",
   "displayName": "AI Quotas",
   "description": "Квоты Codex и Antigravity и дневной бюджет в одной панели.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "local-quota-tools",
   "private": true,
   "engines": { "vscode": "^1.90.0" },
@@ -63,7 +63,8 @@
       "ai-quota-ring-18": {"description": "Five-hour quota, 90% ring", "default": {"fontPath": "./media/quota-icons.woff", "fontCharacter": "\\E028"}},
       "ai-quota-ring-19": {"description": "Five-hour quota, 95% ring", "default": {"fontPath": "./media/quota-icons.woff", "fontCharacter": "\\E029"}},
       "ai-quota-ring-20": {"description": "Five-hour quota, 100% ring", "default": {"fontPath": "./media/quota-icons.woff", "fontCharacter": "\\E02A"}},
-      "ai-quota-ring-missing": {"description": "Unavailable five-hour quota", "default": {"fontPath": "./media/quota-icons.woff", "fontCharacter": "\\E02B"}}
+      "ai-quota-ring-missing": {"description": "Unavailable five-hour quota", "default": {"fontPath": "./media/quota-icons.woff", "fontCharacter": "\\E02B"}},
+      "ai-quota-shared-models": {"description": "Shared model group", "default": {"fontPath": "./media/quota-icons.woff", "fontCharacter": "\\E02C"}}
     },
     "commands": [
       { "command": "aiQuotaMonitor.refresh", "title": "Обновить квоты", "category": "AI Quotas", "icon": "$(refresh)" },

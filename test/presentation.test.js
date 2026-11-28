@@ -64,3 +64,21 @@ test('webview preserves exact arc values and distinguishes empty, full and unava
   assert.match(render(undefined), /class="ring-track missing"/);
   assert.doesNotMatch(render(undefined), /class="ring-fill"/);
 });
+
+test('cards distinguish shared models and display daily allowance as a fraction of one daily share', () => {
+  const observedAt = Date.UTC(2026, 10, 28);
+  const group = { name: 'Claude and GPT models', freshness: 'live', observedAt,
+    weekly: quotaWindow(80, observedAt + WEEK),
+    budget: { day: 2, available: 9.3, endsAt: observedAt + DAY } };
+  const render = (value) => chartHtml([['google', { ...group, budget: { ...group.budget, available: value } }]],
+    { stylesheet: '/chart.css', cspSource: 'https://example.test' });
+  const html = render(9.3);
+  const sharedCode = icons['ai-quota-shared-models'].default.fontCharacter.slice(1);
+  assert.ok(html.includes(`&#x${sharedCode};`));
+  assert.match(html, />65,1%<\/strong>/);
+  assert.match(render(DAILY_SHARE * 2), />200%<\/strong>/);
+  assert.match(render(0), />0%<\/strong>/);
+  const gemini = chartHtml([['google', { ...group, name: 'Gemini Models' }]],
+    { stylesheet: '/chart.css', cspSource: 'https://example.test' });
+  assert.ok(gemini.includes(`&#x${icons['ai-quota-gemini'].default.fontCharacter.slice(1)};`));
+});

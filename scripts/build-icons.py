@@ -86,6 +86,10 @@ def icons():
     yield "ring-missing", "Unavailable five-hour quota", 16, [
         arc(i / 8, (i + 0.6) / 8, 1) for i in range(8)
     ]
+    yield "shared-models", "Shared model group", 16, [
+        [(1, 5), (5, 1), (9, 5), (5, 9)],
+        [(7, 11), (11, 7), (15, 11), (11, 15)],
+    ]
 
 
 def build():
