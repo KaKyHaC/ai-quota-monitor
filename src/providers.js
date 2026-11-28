@@ -4,6 +4,7 @@ const { spawn } = require('node:child_process');
 const { accessSync, constants } = require('node:fs');
 const { homedir } = require('node:os');
 const path = require('node:path');
+const { t } = require('./i18n');
 const { quotaWindow } = require('./quota');
 
 const MAX_OUTPUT = 1024 * 1024;
@@ -26,15 +27,15 @@ function findExecutable(override, installed, command) {
       // PATH entries and bundled locations can be absent.
     }
   }
-  throw new (override ? QuotaError : MissingExecutable)(override ? `Проверьте абсолютный путь к ${command} в настройках AI Quotas.` :
-    `Не найден ${command}. Укажите путь в настройках AI Quotas.`);
+  throw new (override ? QuotaError : MissingExecutable)(override ? t('error.invalidCliPath', command) :
+    t('error.cliNotFound', command));
 }
 
 function readProcess(executable, args, cwd, { onLine, env } = {}) {
   return new Promise((resolve, reject) => {
     const isBatch = process.platform === 'win32' && /\.(cmd|bat)$/i.test(executable);
     if (isBatch && /[\"%\r\n!&|<>^]/.test(executable)) {
-      reject(new QuotaError('Unsupported characters in CLI path.'));
+      reject(new QuotaError(t('error.cliPathCharacters')));
       return;
     }
     const command = isBatch ? (process.env.ComSpec || 'cmd.exe') : executable;
@@ -45,7 +46,7 @@ function readProcess(executable, args, cwd, { onLine, env } = {}) {
     let pending = '';
     let total = 0;
     let settled = false;
-    const timer = setTimeout(() => finish(new QuotaError('Истекло время ожидания ответа.')), TIMEOUT);
+    const timer = setTimeout(() => finish(new QuotaError(t('error.timeout'))), TIMEOUT);
 
     function finish(error, result) {
       if (settled) return;
@@ -67,7 +68,7 @@ function readProcess(executable, args, cwd, { onLine, env } = {}) {
       if (settled) return;
       total += Buffer.byteLength(chunk);
       if (total > MAX_OUTPUT) {
-        finish(new QuotaError('Ответ CLI слишком большой.'));
+        finish(new QuotaError(t('error.cliOutputTooLarge')));
         return;
       }
       if (stream === 'stderr') {
@@ -95,10 +96,10 @@ function readProcess(executable, args, cwd, { onLine, env } = {}) {
 
     child.stdout.setEncoding('utf8').on('data', (chunk) => consume(chunk, 'stdout'));
     child.stderr.setEncoding('utf8').on('data', (chunk) => consume(chunk, 'stderr'));
-    child.stdin?.on('error', () => finish(new QuotaError('Не удалось связаться с Codex App Server.')));
-    child.on('error', () => finish(new QuotaError('Не удалось запустить CLI. Проверьте путь и права на запуск.')));
+    child.stdin?.on('error', () => finish(new QuotaError(t('error.codexCommunication'))));
+    child.on('error', () => finish(new QuotaError(t('error.cliStart'))));
     child.on('close', (code) => {
-      if (onLine) finish(new QuotaError('Codex App Server завершился до получения квот.'));
+      if (onLine) finish(new QuotaError(t('error.codexExited')));
       else finish(undefined, { code, stdout, stderr });
     });
     if (onLine) {
@@ -129,7 +130,7 @@ function codexGroups(result) {
 
 function googleGroups(result) {
   const groups = result?.command?.name === 'usage' && result.status === 'SUCCESS' ? result.command.data?.groups : undefined;
-  if (!Array.isArray(groups)) throw new QuotaError('Antigravity CLI вернул неизвестный формат квот.');
+  if (!Array.isArray(groups)) throw new QuotaError(t('error.googleFormat'));
 
   return groups.flatMap((group) => {
     if (typeof group?.name !== 'string' || !Array.isArray(group.buckets)) return [];
@@ -155,7 +156,7 @@ function supportsGoogleUsage(output) {
 }
 
 function requireGroups(groups) {
-  if (!groups.length) throw new QuotaError('Аккаунт не предоставил недельную или пятичасовую квоту.');
+  if (!groups.length) throw new QuotaError(t('error.noQuotaWindows'));
   return groups;
 }
 
@@ -178,9 +179,9 @@ function createProviders(vscode, cwd) {
             send({ method: 'initialized' });
             send({ id: 2, method: 'account/rateLimits/read' });
           } else if (message?.id === 1) {
-            throw new QuotaError('Codex App Server не поддерживает инициализацию.');
+            throw new QuotaError(t('error.codexInitialize'));
           } else if (message?.id === 2) {
-            if (message.error) throw new QuotaError('Codex не вернул квоты. Проверьте вход в аккаунт ChatGPT в Codex.');
+            if (message.error) throw new QuotaError(t('error.codexLogin'));
             return message.result ?? {};
           }
         }
@@ -193,7 +194,7 @@ function createProviders(vscode, cwd) {
       if (checkedAgy !== executable) {
         const version = await readProcess(executable, ['--version'], cwd);
         if (version.code !== 0 || !supportsGoogleUsage(version.stdout)) {
-          throw new QuotaError('Для чтения квот нужен Antigravity CLI версии 1.1.11 или новее.');
+          throw new QuotaError(t('error.googleVersion'));
         }
         checkedAgy = executable;
       }
@@ -202,13 +203,13 @@ function createProviders(vscode, cwd) {
       if (result.code !== 0) {
         const diagnostic = `${result.stderr}\n${result.stdout}`;
         if (/login|sign.in|authenticat|GEMINI_API_KEY/i.test(diagnostic)) {
-          throw new QuotaError('Проверьте вход в Antigravity CLI под тем же аккаунтом.');
+          throw new QuotaError(t('error.googleLogin'));
         }
-        throw new QuotaError('Antigravity CLI не смог получить квоты.');
+        throw new QuotaError(t('error.googleUsage'));
       }
       let payload;
       try { payload = JSON.parse(result.stdout); } catch {
-        throw new QuotaError('Antigravity CLI вернул неизвестный формат квот.');
+        throw new QuotaError(t('error.googleFormat'));
       }
       return requireGroups(googleGroups(payload));
     }

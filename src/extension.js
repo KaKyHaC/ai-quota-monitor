@@ -24,17 +24,17 @@ function parseLocalReset(value) {
 
 async function enterWindow(title) {
   const percent = await vscode.window.showInputBox({
-    title, prompt: t('Остаток в процентах. Пустое поле пропускает это окно.'), ignoreFocusOut: true,
+    title, prompt: t('manual.percentPrompt'), ignoreFocusOut: true,
     validateInput: (value) => value.trim() && !(parsePercent(value) >= 0 && parsePercent(value) <= 100) ?
-      t('Введите число от 0 до 100.') : undefined
+      t('manual.percentValidation') : undefined
   });
   if (percent === undefined) return null;
   if (!percent.trim()) return undefined;
   const reset = await vscode.window.showInputBox({
-    title, prompt: t('Дата и время сброса по местному времени, ГГГГ-ММ-ДД ЧЧ:ММ. Если время неизвестно, оставьте поле пустым.'),
+    title, prompt: t('manual.resetPrompt'),
     ignoreFocusOut: true,
     validateInput: (value) => value.trim() && !(parseLocalReset(value) > Date.now()) ?
-      t('Укажите будущие дату и время в формате ГГГГ-ММ-ДД ЧЧ:ММ.') : undefined
+      t('manual.resetValidation') : undefined
   });
   if (reset === undefined) return null;
   return quotaWindow(parsePercent(percent), parseLocalReset(reset));
@@ -44,30 +44,30 @@ async function editManualQuotas(source) {
   const groups = new Map([...(source.snapshot?.groups ?? []), ...(source.manual ?? [])].map((group) => [group.id, group]));
   const selection = await vscode.window.showQuickPick([
     ...Array.from(groups.values(), (group) => ({ label: group.name, id: group.id })),
-    { label: t('Добавить группу'), id: null }
-  ], { title: t('Ручные квоты Antigravity'), placeHolder: t('Выберите группу из панели Antigravity') });
+    { label: t('manual.addGroup'), id: null }
+  ], { title: t('manual.title'), placeHolder: t('manual.selectGroup') });
   if (!selection) return;
 
   let { id, label: name } = selection;
   if (id === null) {
-    name = (await vscode.window.showInputBox({ prompt: t('Название группы из панели Antigravity'),
-      validateInput: (value) => value.trim().length > 60 ? t('Введите до 60 символов.') : undefined }))?.trim();
+    name = (await vscode.window.showInputBox({ prompt: t('manual.groupName'),
+      validateInput: (value) => value.trim().length > 60 ? t('manual.nameValidation') : undefined }))?.trim();
     if (!name) return;
     id = Array.from(groups.values()).find((group) => group.name.toLowerCase() === name.toLowerCase())?.id ?? `manual:${name.toLowerCase()}`;
   }
   const current = source.manual?.find((group) => group.id === id);
   if (current) {
-    const action = await vscode.window.showQuickPick([t('Обновить ручные данные'), t('Удалить ручные данные')], { title: name });
+    const action = await vscode.window.showQuickPick([t('manual.update'), t('manual.delete')], { title: name });
     if (!action) return;
-    if (action === t('Удалить ручные данные')) return { id };
+    if (action === t('manual.delete')) return { id };
   }
 
-  const weekly = await enterWindow(`${name} · ${t('Неделя')}`);
+  const weekly = await enterWindow(`${name} · ${t('quota.week')}`);
   if (weekly === null) return;
-  const fiveHour = await enterWindow(`${name} · 5 ${t('часов')}`);
+  const fiveHour = await enterWindow(`${name} · ${t('quota.fiveHours')}`);
   if (fiveHour === null) return;
   if (!weekly && !fiveHour) {
-    void vscode.window.showInformationMessage(t('AI Quotas · Введите остаток хотя бы для одного окна.'));
+    void vscode.window.showInformationMessage(t('manual.enterAtLeastOne'));
     return;
   }
   return { id, group: { id, name, weekly, fiveHour, observedAt: Date.now() } };
@@ -81,7 +81,7 @@ function activate(context) {
   };
   for (const [provider, source] of Object.entries(sources)) {
     if (vscode.workspace.getConfiguration('aiQuotaMonitor').get(`${provider}Mode`, 'auto') === 'off') source.available = false;
-    if (source.snapshot) source.error = t('Сохранённый снимок · ожидаем обновления.');
+    if (source.snapshot) source.error = t('source.savedWaiting');
   }
   const providers = createProviders(vscode, context.extensionPath);
   const view = createView(context, () => sources);
@@ -133,7 +133,7 @@ function activate(context) {
       groups = await providers[provider]();
     } catch (error) {
       source.available = mode === 'on' || !(error instanceof MissingExecutable) || Boolean(source.manual?.length);
-      source.error = error instanceof QuotaError ? t(error.message) : t('Не удалось обновить квоты.');
+      source.error = error instanceof QuotaError ? error.message : t('error.refresh');
       return;
     }
     if (disposed) return;
@@ -179,7 +179,7 @@ function activate(context) {
       if (event.affectsConfiguration('aiQuotaMonitor')) void poll();
     }),
     vscode.commands.registerCommand('aiQuotaMonitor.refresh', () => vscode.window.withProgress({
-      location: { viewId: 'aiQuotaMonitor.summary' }, title: t('Обновление квот')
+      location: { viewId: 'aiQuotaMonitor.summary' }, title: t('source.refreshing')
     }, poll)),
     vscode.commands.registerCommand('aiQuotaMonitor.manual', async () => {
       const entry = await editManualQuotas(sources.google);
@@ -194,7 +194,7 @@ function activate(context) {
         view.render();
         void notify();
       } catch {
-        void vscode.window.showWarningMessage(t('AI Quotas · Не удалось сохранить ручные данные.'));
+        void vscode.window.showWarningMessage(t('error.saveManual'));
       }
     })
   );

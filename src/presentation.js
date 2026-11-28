@@ -5,10 +5,10 @@ const { DAY, HOUR, DAILY_SHARE } = require('./quota');
 
 const PROVIDERS = { codex: 'Codex', google: 'Antigravity' };
 const PROVIDER_ICONS = { codex: 'ai-quota-codex', google: 'ai-quota-gemini' };
-const PACE = Object.fromEntries(Object.entries({ slow: 'Снизить темп', reserve: 'Можно увеличить темп', normal: 'В пределах бюджета' }).map(([k, v]) => [k, t(v)]));
+const PACE = Object.fromEntries(Object.entries({ slow: 'pace.slow', reserve: 'pace.reserve', normal: 'pace.normal' }).map(([k, v]) => [k, t(v)]));
 const FRESHNESS = {
-  live: 'Автоматически', stale: 'Устаревшие данные',
-  manual: 'Введено вручную', 'manual-stale': 'Введено вручную · устарело'
+  live: 'freshness.live', stale: 'freshness.stale',
+  manual: 'freshness.manual', 'manual-stale': 'freshness.manualStale'
 };
 for (const key of Object.keys(FRESHNESS)) FRESHNESS[key] = t(FRESHNESS[key]);
 const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
@@ -21,9 +21,9 @@ function groupIcon(provider, group) {
 
 function age(ms) {
   const minutes = Math.max(0, Math.floor(ms / 60000));
-  if (ms >= DAY) return t(`${Math.floor(ms / DAY)} д ${Math.floor((ms % DAY) / HOUR)} ч`);
-  if (ms >= HOUR) return t(`${Math.floor(ms / HOUR)} ч ${minutes % 60} мин`);
-  return t(`${minutes} мин`);
+  if (ms >= DAY) return t('time.daysHours', Math.floor(ms / DAY), Math.floor((ms % DAY) / HOUR));
+  if (ms >= HOUR) return t('time.hoursMinutes', Math.floor(ms / HOUR), minutes % 60);
+  return t('time.minutes', minutes);
 }
 
 function percent(value) {
@@ -31,10 +31,10 @@ function percent(value) {
 }
 
 function windowDetails(window, now) {
-  if (!window) return t('Нет данных');
-  const reset = window.resetAt ? `Сброс ${dateTime.format(window.resetAt)} · через ${age(window.resetAt - now)}` :
-    'Время сброса не предоставлено';
-  return t(`Осталось ${percent(window.remaining)} · ${reset}`);
+  if (!window) return t('common.noData');
+  const reset = window.resetAt ? t('quota.resetAtIn', dateTime.format(window.resetAt), age(window.resetAt - now)) :
+    t('quota.resetNotProvided');
+  return t('quota.remainingWithReset', percent(window.remaining), reset);
 }
 
 function isCurrent(group) {

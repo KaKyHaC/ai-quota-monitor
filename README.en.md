@@ -16,3 +16,7 @@ npx @vscode/vsce package --allow-missing-repository
 ```
 
 Install the resulting VSIX using **Extensions: Install from VSIX…**. If editing the indicator icons, install Python `fonttools` and run `python3 scripts/build-icons.py`.
+
+## Adding a language
+
+Runtime messages use keys in `src/locales/en.json` and `src/locales/ru.json`. To add a language, create a catalog with the same keys and placeholders, register it in `src/i18n.js`, and add a corresponding `package.nls.<language>.json` for extension metadata. Unsupported languages fall back to English. Run `npm test` to check catalog keys and placeholders.

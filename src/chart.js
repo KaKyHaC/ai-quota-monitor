@@ -8,7 +8,7 @@ const { PROVIDERS, FRESHNESS, dateTime, age, percent, isCurrent, groupIcon } = r
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 function escape(value) {
-  return String(value).replace(/[&<>"'А-Яа-яЁё]/g, (char) => entities[char] ?? `&#${char.codePointAt(0)};`);
+  return String(value).replace(/[&<>"']/g, (char) => entities[char]);
 }
 
 const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
@@ -23,7 +23,7 @@ function smoothTone(value) {
 }
 
 function noWrap(text) {
-  return `<span class="nowrap">${escape(t(text))}</span>`;
+  return `<span class="nowrap">${escape(text)}</span>`;
 }
 
 function providerIcon(provider, group) {
@@ -37,8 +37,8 @@ function progressAttributes(value, label, valueText = percent(value)) {
 }
 
 function CircularProgressBar(value, level) {
-  const attributes = value === undefined ? 'role="img" aria-label="5 часов · нет данных"' :
-    progressAttributes(value, '5 часов');
+  const attributes = value === undefined ? `role="img" aria-label="${escape(t('quota.fiveHoursNoData'))}"` :
+    progressAttributes(value, t('quota.fiveHours'));
   const arc = value > 0 ? `<circle class="ring-fill" cx="30" cy="30" r="26" pathLength="100"
     ${value < 100 ? `stroke-dasharray="${value} 100"` : ''} />` : '';
   return `<div class="circular-progress">
@@ -49,7 +49,7 @@ function CircularProgressBar(value, level) {
       </svg>
       <span aria-hidden="true">${percent(value)}</span>
     </div>
-    <span class="metric-label" aria-hidden="true">5 часов</span>
+    <span class="metric-label" aria-hidden="true">${t('quota.fiveHours')}</span>
   </div>`;
 }
 
@@ -57,26 +57,26 @@ function dayPlan(group) {
   const bars = planBars(group);
   const budget = group.budget;
   const days = (bars ?? []).map((bar) => {
-    const label = `День ${bar.day}${bar.current ? ', текущий' : ''}`;
+    const label = t(bar.current ? 'cycle.currentDay' : 'cycle.day', bar.day);
     const value = bar.fraction * 100;
-    const valueText = `${percent(value)} доли столбца`;
+    const valueText = t('cycle.barFraction', percent(value));
     return `<li class="column${bar.current ? ' current' : ''}" title="${label} · ${valueText}">
       <div class="bar-track tone-${bar.current ? 'day' : 'week'}"
         ${progressAttributes(value, label, valueText)}><div class="bar-fill" style="height:${value}%"></div></div>
       <span aria-hidden="true">${bar.day}</span>
     </li>`;
   });
-  return `<div class="day-plan"${budget ? ` title="День ${budget.day} из 7 · до ${dateTime.format(budget.endsAt)}"` : ''}>
-    ${bars ? `<ol class="bars" aria-label="Дни цикла">${days.join('')}</ol>` : '<p class="unavailable">Дневной план · —</p>'}
+  return `<div class="day-plan"${budget ? ` title="${escape(t('cycle.dayUntil', budget.day, dateTime.format(budget.endsAt)))}"` : ''}>
+    ${bars ? `<ol class="bars" aria-label="${t('cycle.days')}">${days.join('')}</ol>` : `<p class="unavailable">${t('cycle.planUnavailable')}</p>`}
 
   </div>`;
 }
 
 function resetText(window, now) {
-  if (!window) return 'Нет данных';
-  if (!window.resetAt) return 'Время сброса неизвестно';
+  if (!window) return t('common.noData');
+  if (!window.resetAt) return t('quota.resetUnknown');
   const duration = age(window.resetAt - now);
-  return `<span class="nowrap" title="Сброс через ${duration}" aria-label="Сброс через ${duration}"><span aria-hidden="true">⏱</span> ${duration.replace(/ /g, '\u00a0')}</span>`;
+  return `<span class="nowrap" title="${escape(t('quota.resetsIn', duration))}" aria-label="${escape(t('quota.resetsIn', duration))}"><span aria-hidden="true">⏱</span> ${duration.replace(/ /g, '\u00a0')}</span>`;
 }
 
 function chartCard(provider, group, selected, now) {
@@ -89,39 +89,39 @@ function chartCard(provider, group, selected, now) {
   };
   const toneStyle = Object.entries(tones).map(([name, tone]) => `--${name}-tone:${tone}`).join(';');
   const week = group.weekly?.remaining;
-  const weekTrack = week === undefined ? '<div class="week-track missing" role="img" aria-label="Неделя · нет данных"></div>' :
-    `<div class="week-track tone-week" ${progressAttributes(week, 'Неделя')}>
+  const weekTrack = week === undefined ? `<div class="week-track missing" role="img" aria-label="${t('quota.weekNoData')}"></div>` :
+    `<div class="week-track tone-week" ${progressAttributes(week, t('quota.week'))}>
       <div class="week-fill" style="width:${week}%"></div></div>`;
   const label = group.name === PROVIDERS[provider] ? group.name : `${PROVIDERS[provider]} · ${group.name}`;
   const freshness = group.freshness === 'live' ?
-    `<span class="refresh-icon" aria-hidden="true">↻</span> ${noWrap(`${age(now - group.observedAt)} назад`)}` :
+    `<span class="refresh-icon" aria-hidden="true">↻</span> ${noWrap(t('common.ago', age(now - group.observedAt)))}` :
     FRESHNESS[group.freshness];
   return `<article class="card" style="${toneStyle}" aria-label="${escape(label)}">
     <div class="card-header"><h3 title="${escape(label)}">${providerIcon(provider, group)}<span>${escape(group.name)}</span></h3>
     </div>
     <div class="week">
       <div class="week-label" aria-hidden="true"><strong class="tone-week">${percent(week)}</strong>
-        <span class="metric-label">Осталось на неделю</span></div>
+        <span class="metric-label">${t('quota.weeklyRemaining')}</span></div>
       ${weekTrack}
       <div class="week-meta">
         <span class="reset">${resetText(group.weekly, now)}</span>
-        ${group.budget ? `<span class="day-meta" title="Текущий день цикла заканчивается ${dateTime.format(group.budget.endsAt)}">${noWrap(`День ${group.budget.day}/7`)} ${noWrap(`до ${clock.format(group.budget.endsAt)}`)}</span>` : ''}
+        ${group.budget ? `<span class="day-meta" title="${escape(t('cycle.endsAt', dateTime.format(group.budget.endsAt)))}">${noWrap(t('cycle.dayFraction', group.budget.day))} ${noWrap(t('cycle.until', clock.format(group.budget.endsAt)))}</span>` : ''}
       </div>
     </div>
     <div class="chart"><div class="daily-column">${dayPlan(group)}
     <div class="daily-summary">
       <div class="daily-number"><strong class="tone-day">${percent(daily)}</strong>
-        <span class="metric-label">Доступно сегодня</span></div>
-      ${group.budget ? '' : '<p class="reset">Нет актуального расчёта</p>'}
+        <span class="metric-label">${t('budget.availableToday')}</span></div>
+      ${group.budget ? '' : `<p class="reset">${t('budget.unavailable')}</p>`}
     </div></div>
     <div class="five-window">${CircularProgressBar(group.fiveHour?.remaining, 'five')}
       <p class="reset five-reset">${resetText(group.fiveHour, now)}</p>
     </div></div>
     <footer class="card-footer">
-      <label class="status-toggle" title="Показывать в нижней строке">
+      <label class="status-toggle" title="${t('status.show')}">
         <input type="checkbox" data-provider="${escape(provider)}" data-group="${escape(group.id)}" ${selected ? 'checked' : ''}
-          aria-label="Показывать ${escape(label)} в нижней строке">
-        <span>В нижней строке</span>
+          aria-label="${escape(t('status.showGroup', label))}">
+        <span>${t('status.inBar')}</span>
       </label>
       <p class="freshness${group.freshness.includes('stale') ? ' stale' : ''}" aria-label="${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}" title="${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}">${freshness}</p>
     </footer>
@@ -129,15 +129,15 @@ function chartCard(provider, group, selected, now) {
 }
 
 function chartHtml(groups, { stylesheet, script, cspSource, now = Date.now() }) {
-  return t(`<!DOCTYPE html><html lang="${locale}"><head><meta charset="utf-8">
+  return `<!DOCTYPE html><html lang="${locale}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${escape(cspSource)} 'unsafe-inline'; font-src ${escape(cspSource)}; script-src ${escape(cspSource)}">
     <link rel="stylesheet" href="${escape(stylesheet)}">
-    <title>Обзор AI Quotas</title>
-  </head><body><main aria-label="Обзор AI Quotas">
+    <title>${t('chart.title')}</title>
+  </head><body><main aria-label="${t('chart.title')}">
     ${groups.map(([provider, group, selected]) => chartCard(provider, group, selected, now)).join('') ||
-      '<p class="unavailable">Ожидаем данные о квотах.</p>'}
-  </main>${script ? `<script src="${escape(script)}"></script>` : ''}</body></html>`);
+      `<p class="unavailable">${t('chart.waitingData')}</p>`}
+  </main>${script ? `<script src="${escape(script)}"></script>` : ''}</body></html>`;
 }
 
 module.exports = { chartHtml };

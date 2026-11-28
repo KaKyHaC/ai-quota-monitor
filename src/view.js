@@ -16,27 +16,27 @@ function chooseGroup(provider, groups) {
     (left.fiveHour?.remaining ?? Infinity) - (right.fiveHour?.remaining ?? Infinity))[0] ?? candidates[0];
 }
 
-function row(id, label, { description, tooltip, icon, children, expanded, literal } = {}) {
-  return { id, label, description, tooltip, icon, children, expanded, literal };
+function row(id, label, { description, tooltip, icon, children, expanded } = {}) {
+  return { id, label, description, tooltip, icon, children, expanded };
 }
 
 function detailRows(id, group, now) {
   const budget = group.budget;
   const rows = [
-    row(`${id}/five`, '5 часов', { description: windowDetails(group.fiveHour, now) }),
-    row(`${id}/week`, 'Неделя', { description: windowDetails(group.weekly, now) })
+    row(`${id}/five`, t('quota.fiveHours'), { description: windowDetails(group.fiveHour, now) }),
+    row(`${id}/week`, t('quota.week'), { description: windowDetails(group.weekly, now) })
   ];
-  rows.push(row(`${id}/daily`, 'Дневной бюджет', {
-    description: budget ? `${percent(budget.available)} · день ${budget.day} из 7` : 'Нет актуального расчёта',
-    tooltip: budget ? `Доступно до ${dateTime.format(budget.endsAt)}\n` +
-      `Потрачено за цикл ${percent(budget.spent)} из плановых ${percent(budget.allowance)} недельного лимита` :
-      'Для расчёта нужны свежие данные с временем недельного сброса.'
+  rows.push(row(`${id}/daily`, t('budget.label'), {
+    description: budget ? t('budget.dailyProgress', percent(budget.available), budget.day) : t('budget.unavailable'),
+    tooltip: budget ? t('budget.availableUntil', dateTime.format(budget.endsAt)) + '\n' +
+      t('budget.spentPlanned', percent(budget.spent), percent(budget.allowance)) :
+      t('budget.requiresFreshReset')
   }));
   if (budget) {
     rows.push(row(`${id}/pace`, PACE[budget.pace], { icon: { slow: 'warning', reserve: 'arrow-up', normal: 'check' }[budget.pace] }));
   }
   rows.push(row(`${id}/source`, FRESHNESS[group.freshness], {
-    description: `${dateTime.format(group.observedAt)} · ${age(now - group.observedAt)} назад`
+    description: t('time.dateAndAge', dateTime.format(group.observedAt), age(now - group.observedAt))
   }));
   return rows;
 }
@@ -46,12 +46,12 @@ function providerRows(provider, source, now) {
   const primary = chooseGroup(provider, groups);
   const children = groups.map((group) => {
     const id = `${provider}/${group.id}`;
-    const description = group.weekly ? `Неделя ${number.format(group.weekly.remaining)}%` :
-      group.fiveHour ? `5 ч ${number.format(group.fiveHour.remaining)}%` : 'Ожидаем свежие квоты';
-    return row(id, group.name, { description, children: detailRows(id, group, now), expanded: group === primary, literal: true });
+    const description = group.weekly ? t('quota.weekPercent', number.format(group.weekly.remaining)) :
+      group.fiveHour ? t('quota.fiveHoursPercent', number.format(group.fiveHour.remaining)) : t('source.waitingFresh');
+    return row(id, group.name, { description, children: detailRows(id, group, now), expanded: group === primary });
   });
   if (source.error) children.unshift(row(`${provider}/error`, source.error, { icon: 'info' }));
-  if (!children.length) children.push(row(`${provider}/waiting`, 'Ожидаем первое обновление.'));
+  if (!children.length) children.push(row(`${provider}/waiting`, t('source.waitingFirst')));
   return row(provider, PROVIDERS[provider], { children, expanded: true });
 }
 
@@ -62,25 +62,24 @@ function setStatus(item, provider, source, group, now) {
   item.color = severity ? new vscode.ThemeColor(`charts.${severity}`) : undefined;
   item.text = `${icon(groupIcon(provider, group))} ${planIcons(planBars(group ?? {}))} ${ringIcon(five)} ${percent(five)}`;
 
-  const weekDetails = `Неделя · ${windowDetails(group?.weekly, now)}`;
+  const weekDetails = t('quota.weekDetails', windowDetails(group?.weekly, now));
   const dailyDetails = group?.budget ?
-    `День ${group.budget.day} из 7 · доступно ${percent(group.budget.available)} недельного лимита до ${dateTime.format(group.budget.endsAt)}` :
-    'Дневной бюджет · нет актуального расчёта';
-  const fiveDetails = `5 часов · ${windowDetails(group?.fiveHour, now)}`;
-  const freshness = group && `${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)} · ${age(now - group.observedAt)} назад`;
+    t('budget.statusDetails', group.budget.day, percent(group.budget.available), dateTime.format(group.budget.endsAt)) :
+    t('budget.statusUnavailable');
+  const fiveDetails = t('quota.fiveHoursDetails', windowDetails(group?.fiveHour, now));
+  const freshness = group && `${FRESHNESS[group.freshness]} · ${t('time.dateAndAge', dateTime.format(group.observedAt), age(now - group.observedAt))}`;
   item.accessibilityInformation = {
-    label: [label, ...[weekDetails, dailyDetails, fiveDetails, freshness].filter(Boolean).map(t)].join('. '),
+    label: [label, weekDetails, dailyDetails, fiveDetails, freshness].filter(Boolean).join('. '),
     role: 'button'
   };
   item.tooltip = [
-    weekDetails, dailyDetails, fiveDetails, freshness,
+    label, weekDetails, dailyDetails, fiveDetails, freshness,
     group?.budget && PACE[group.budget.pace], source.error,
-    !group && !source.error && 'Ожидаем первое обновление.',
-    'Семь столбцов показывают недельный остаток. Расход идёт слева направо, метка выделяет текущий день.',
-    'Цвет показывает самый срочный из трёх лимитов.',
-    'Нажмите, чтобы открыть обзор.'
-  ].filter(Boolean).map(t).join('\n');
-  item.tooltip = `${label}\n${item.tooltip}`;
+    !group && !source.error && t('source.waitingFirst'),
+    t('status.weeklyBarsHelp'),
+    t('status.colorHelp'),
+    t('status.openOverview')
+  ].filter(Boolean).join('\n');
 }
 
 function createView(context, readSources) {
@@ -139,7 +138,7 @@ function createView(context, readSources) {
         const snapshot = visibility;
         render();
         pendingSave = pendingSave.then(() => context.globalState.update(visibilityKey, snapshot)).catch(() => {
-          void vscode.window.showWarningMessage(t('AI Quotas · Не удалось сохранить выбор нижней строки.'));
+          void vscode.window.showWarningMessage(t('error.saveStatusVisibility'));
         });
       }, undefined, context.subscriptions);
       renderChart(readSources(), Date.now());
@@ -160,10 +159,10 @@ function createView(context, readSources) {
       getTreeItem(row) {
         const collapsible = row.children ? row.expanded ? vscode.TreeItemCollapsibleState.Expanded :
           vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None;
-        const item = new vscode.TreeItem(row.literal ? row.label : t(row.label), collapsible);
+        const item = new vscode.TreeItem(row.label, collapsible);
         item.id = row.id;
-        item.description = t(row.description);
-        item.tooltip = row.literal ? `${row.label}${row.description ? `\n${t(row.description)}` : ''}` : t(row.tooltip ?? (row.description ? `${row.label}\n${row.description}` : row.label));
+        item.description = row.description;
+        item.tooltip = row.tooltip ?? (row.description ? `${row.label}\n${row.description}` : row.label);
         if (row.icon) item.iconPath = new vscode.ThemeIcon(row.icon);
         return item;
       }

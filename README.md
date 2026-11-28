@@ -51,3 +51,9 @@ npx @vscode/vsce package --allow-missing-repository
 Расширение автоматически ищет Codex CLI и Antigravity CLI и скрывает отсутствующие источники. В настройках **Codex Mode** и **Google Mode** можно отключить источник или всегда показывать ошибки. Наличие CLI не гарантирует, что выполнен вход или доступны квоты. Группы отражают ответ провайдера, а не факт использования отдельной модели. Ручной ввод Antigravity доступен даже без CLI.
 
 Язык интерфейса определяется языком IDE: русский или английский. Предусмотрены пути macOS, Linux и Windows; фактическую совместимость необходимо проверить на каждой платформе.
+
+## Adding a language / Добавление языка
+
+Runtime messages use keys in `src/locales/en.json` and `src/locales/ru.json`. To add a language, create a catalog with the same keys and placeholders, register it in `src/i18n.js`, and add a corresponding `package.nls.<language>.json` for extension metadata. Unsupported languages fall back to English. Run `npm test` to check catalog keys and placeholders.
+
+Для нового языка создайте словарь с теми же ключами и параметрами, зарегистрируйте его в `src/i18n.js` и добавьте `package.nls.<язык>.json` для метаданных расширения. Для неподдерживаемых языков используется английский. Команда `npm test` проверяет ключи и параметры словарей.
