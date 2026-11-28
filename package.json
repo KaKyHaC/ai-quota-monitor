@@ -1,8 +1,8 @@
 {
   "name": "ai-quota-monitor",
-  "displayName": "AI Quotas",
+  "displayName": "AI Quotas: Codex & Antigravity",
   "description": "%extension.description%",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "publisher": "kakyhac",
   "engines": {
     "vscode": "^1.90.0"
@@ -495,5 +495,17 @@
   "homepage": "https://github.com/KaKyHaC/ai-quota-monitor#readme",
   "bugs": {
     "url": "https://github.com/KaKyHaC/ai-quota-monitor/issues"
-  }
+  },
+  "keywords": [
+    "codex",
+    "antigravity",
+    "ai",
+    "quota",
+    "usage",
+    "rate-limit",
+    "status-bar",
+    "daily-budget",
+    "weekly-limit",
+    "quota-monitor"
+  ]
 }

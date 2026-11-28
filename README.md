@@ -1,8 +1,10 @@
-# AI Quotas
+# AI Quotas: Codex & Antigravity
 
-**Know your limits. Plan your usage.**
+**See your remaining quota. Make your weekly allowance last.**
 
-AI Quotas brings your Codex and Antigravity quota balances into the sidebar and status bar. See what remains this week, when your limits reset, and how much you can use today while keeping pace with your weekly allowance.
+Track Codex and Antigravity quotas, reset countdowns, and a daily usage budget without leaving your editor. AI Quotas shows your weekly and five-hour balances in the sidebar and status bar, then turns your weekly allowance into a practical daily plan.
+
+Unused daily allowance carries forward, so you can see when there is room to use more and when to slow down. The daily budget is a planning estimate; your provider’s actual rate limits still apply.
 
 Built for Antigravity IDE. The interface is available in English and Russian, with an independent language selector.
 
@@ -16,7 +18,7 @@ Built for Antigravity IDE. The interface is available in English and Russian, wi
 
 *Keep selected groups in the status bar and hover for quota details and reset times.*
 
-## What you can see
+## Quota monitoring and daily planning
 
 - **Weekly and five-hour balances** for the quota groups your providers return.
 - **Reset countdowns** for each available quota window.
@@ -58,7 +60,7 @@ The ring shows the remaining five-hour quota, when provided. Each card includes 
 
 Green indicates sufficient allowance, yellow a lower balance, and red an exhausted daily budget or a weekly/five-hour balance below 20%. The status bar uses the color of the most urgent indicator. Stale readings use neutral colors and do not produce budget notifications.
 
-## Choose your sources and language
+## Configure quota sources, status bar and language
 
 Open the extension's settings to configure:
 

@@ -1,5 +1,5 @@
 {
-  "extension.description": "Квоты Codex и Antigravity и дневной бюджет в одной панели.",
+  "extension.description": "Следите за квотами Codex и Antigravity, временем сброса и дневным бюджетом. Планируйте расход недельного лимита в боковой панели и строке состояния.",
   "view.overview": "Обзор",
   "view.summary": "Квоты и дневной бюджет",
   "command.refresh": "Обновить квоты",

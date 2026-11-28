@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+- Clarify Codex and Antigravity support in the catalog title and description.
+- Add search keywords and highlight daily quota planning in the listing.
+- Replace the marketplace icon background with transparency.
+
 ## 0.4.0
 
 - Prepare the first public release under publisher `kakyhac`.
