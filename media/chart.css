@@ -92,8 +92,10 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .five-reset { margin-top: 4px; text-align: center; }
 .bars {
   display: grid;
-  grid-template-columns: repeat(var(--day-count, 7), 11px);
-  gap: 3px;
+  grid-template-columns: repeat(var(--day-count, 7), minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  max-width: 200px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -101,7 +103,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .column {
   position: relative;
   display: grid;
-  grid-template-rows: 42px auto;
+  grid-template-rows: 14px 42px auto;
   justify-items: center;
   align-items: end;
   gap: 5px;
@@ -112,13 +114,14 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .column.current { color: var(--vscode-foreground); font-weight: 700; }
 .column.current::before {
   position: absolute;
-  top: 0;
+  top: 16px;
   width: 6px;
   height: 2px;
   border-radius: 1px;
   background: currentColor;
   content: "";
 }
+.bar-weekday { white-space: nowrap; }
 .bar-track { width: 7px; height: 36px; display: flex; align-items: end; }
 .bar-fill { width: 100%; }
 .daily-number { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
@@ -143,7 +146,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .status-toggle input { margin: 0; accent-color: var(--vscode-focusBorder); }
 .status-toggle input:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 3px; }
 
-@container (max-width: 225px) {
+@container (max-width: 365px) {
   .chart { grid-template-columns: minmax(0, 1fr); }
   .five-window { justify-items: start; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 12px; }
   .five-reset { text-align: left; }

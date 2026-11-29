@@ -12,6 +12,8 @@ function escape(value) {
 }
 
 const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+const dayOfMonth = new Intl.DateTimeFormat(locale, { day: '2-digit' });
 
 function smoothTone(value) {
   if (value === undefined) return 'var(--muted)';
@@ -64,13 +66,16 @@ function dayPlan(group) {
   const bars = planBars(group);
   const budget = group.budget;
   const days = (bars ?? []).map((bar) => {
-    const label = t(bar.current ? 'cycle.currentDay' : 'cycle.day', bar.day);
+    const dayLabel = t(bar.current ? 'cycle.currentDay' : 'cycle.day', bar.day);
+    const label = bar.start === undefined ? dayLabel :
+      `${dayLabel} · ${dateTime.format(bar.start)} – ${dateTime.format(bar.end)}`;
     const value = bar.fraction * 100;
     const valueText = t('cycle.barFraction', percent(value));
-    return `<li class="column${bar.current ? ' current' : ''}" title="${label} · ${valueText}">
+    return `<li class="column${bar.current ? ' current' : ''}" title="${escape(`${label} · ${valueText}`)}">
+      <span class="bar-weekday" aria-hidden="true">${bar.start === undefined ? '' : escape(weekday.format(bar.start))}</span>
       <div class="bar-track tone-${bar.current ? 'day' : 'week'}" style="height:${bar.height * 36}px; margin-bottom:${(1 - bar.offset - bar.height) * 36}px"
-        ${progressAttributes(value, label, valueText)}><div class="bar-fill" style="height:${value}%"></div></div>
-      <span aria-hidden="true">${bar.day}</span>
+        ${progressAttributes(value, escape(label), escape(valueText))}><div class="bar-fill" style="height:${value}%"></div></div>
+      <span aria-hidden="true">${bar.start === undefined ? bar.day : escape(dayOfMonth.format(bar.start))}</span>
     </li>`;
   });
   return `<div class="day-plan"${budget ? ` title="${escape(t('cycle.dayUntil', budget.day, dateTime.format(budget.endsAt), budget.days ?? 7))}"` : ''}>

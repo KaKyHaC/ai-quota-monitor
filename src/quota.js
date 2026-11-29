@@ -59,7 +59,9 @@ function planBars(group) {
     const share = group.dayBoundary && group.weekly.resetAt ? (segment.end - segment.start) / WEEK * 100 : DAILY_SHARE;
     cumulative += share;
     return { day: index + 1, fraction: Math.max(0, Math.min(1, (cumulative - spent <= 1e-9 ? 0 : cumulative - spent) / share)),
-      height: segment.height, offset: segment.offset, current: index + 1 === group.budget?.day };
+      height: segment.height, offset: segment.offset, current: index + 1 === group.budget?.day,
+      start: group.dayBoundary && group.weekly.resetAt ? segment.start : undefined,
+      end: group.dayBoundary && group.weekly.resetAt ? segment.end : undefined };
   });
 }
 
