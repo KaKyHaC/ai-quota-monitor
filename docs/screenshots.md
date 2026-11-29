@@ -1,11 +1,12 @@
 # Screenshots for the extension listing
 
-Capture real UI from the release candidate, preferably in English for the English listing. Send the original PNG files; the final crops and captions can be prepared afterward.
+The four original PNG screenshots supplied in chat are stored in `media/screenshots/` and referenced in the README:
 
-1. **Overview:** show Codex and Antigravity cards with weekly balances, daily columns, five-hour rings, and reset countdowns. Use a sidebar wide enough to keep labels readable. Two or three cards are enough.
-2. **Status bar:** show the selected provider indicators at the bottom of the editor. Leave enough surrounding IDE visible to explain where they appear.
-3. **Settings:** show the language selector and provider modes. This image is optional if the first two communicate the product clearly.
+1. **quota-cards.png:** Codex and Gemini cards with weekly balances, calendar-day bars, daily budgets, five-hour rings and reset countdowns.
+2. **status-bar-tooltip.png:** the visual Codex hover card and the status bar indicators. The README displays this at 420 pixels wide.
+3. **overview-and-settings.png:** quota cards beside provider modes, CLI paths, day boundaries and language settings.
+4. **shared-model-quota.png:** the shared Claude and GPT models group returned by Antigravity, including the unknown reset-time indicator.
 
-Avoid visible email addresses, account identifiers, private code, conversations, and full local paths. Use genuine values; do not alter quota percentages to make the product look better. Capture at normal UI scaling with sharp text.
+Keep the original pixels and proportions. Do not alter quota percentages or other readings. Future captures should use English for the English listing and avoid visible account identifiers, private code, conversations and full local paths.
 
-The supplied original PNGs are now stored in `media/screenshots/` and referenced in the README. Set the public repository URL before publication so the registry can resolve the image links.
+The screenshots show a zero daily planning budget alongside remaining provider quota. These are different measurements; the README explains this distinction. Claude and GPT are shown as one shared Antigravity group, rather than separate provider integrations.

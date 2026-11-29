@@ -10,20 +10,20 @@ Built for Antigravity IDE, with an interface available in 15 languages and an in
 
 ## At a glance
 
-<img src="media/screenshots/quota-cards.png" alt="Codex and Gemini quota cards showing weekly balances, daily budgets and five-hour reset countdowns" width="380">
+<img src="media/screenshots/quota-cards.png" alt="Codex and Gemini quota cards showing weekly balances, daily budgets and five-hour reset countdowns" width="420">
 
 *Weekly balance, daily allowance and five-hour limits in one overview.*
 
-![Status bar indicators and quota tooltip](media/screenshots/status-bar-tooltip.png)
+<img src="media/screenshots/status-bar-tooltip.png" alt="Codex visual status bar tooltip with weekly balance, daily plan, five-hour quota and reset countdowns" width="420">
 
-*Keep selected groups in the status bar and hover for quota details and reset times.*
+*Check your weekly balance, daily plan and five-hour quota on hover. Click the status bar indicator to open the overview.*
 
 ## Quota monitoring and daily planning
 
 - **Weekly and five-hour balances** for the quota groups your providers return.
 - **Rate-limit reset countdowns** for each available quota window; unknown reset times are clearly marked.
 - **A daily usage budget** that accounts for unused allowance and overspending.
-- **Compact status bar indicators** for the groups you choose, with detailed quota and reset information on hover.
+- **Compact status bar indicators** for the groups you choose, with a visual card showing quota and reset details on hover; click to open the overview.
 - **Freshness labels** that distinguish automatic, manual, and stale data; click a card’s freshness label to refresh.
 - **Notifications** when your daily budget runs out or a reserve remains near the end of the weekly cycle.
 
@@ -52,7 +52,7 @@ By default, days follow local calendar dates and change at midnight. A weekly cy
 
 AI Quotas starts its daily plan at the provider's weekly reset. Each day adds a share of the weekly quota to the cumulative allowance, proportional to the time in that day within the cycle. Unused allowance carries forward; earlier overspending reduces what is available later.
 
-**Available today** expresses the remaining daily budget relative to one daily share. It can exceed 100% when you have saved allowance. For example, 150% means you have one and a half daily shares available.
+**Available today** expresses the remaining daily budget relative to one daily share. It can exceed 100% when you have saved allowance. For example, 150% means you have one and a half daily shares available. **0% Available today** means the estimated daily budget is exhausted, even if the provider still reports remaining quota.
 
 This is a planning estimate calculated by AI Quotas. Your provider's actual limits continue to apply. The calculation needs fresh weekly data and a known weekly reset time.
 
@@ -72,13 +72,14 @@ Open the extension's settings to configure:
 | **Codex Path** / **Agy Path** | Override CLI discovery with an absolute executable path. |
 | **Language** | Choose automatic or a supported language. Reload the window to apply. Automatic follows the IDE language, falling back to English. |
 | **Day Boundary** | Choose local calendar days (default) or 24-hour quota-cycle days. |
+| **Tooltip Style** | Choose a visual status bar hover card (default) or a text tooltip. |
 | **Notifications** | Enable or disable daily budget and end-of-cycle reserve notifications. |
 
 Card selections in the status bar are remembered between sessions. Command names and settings descriptions follow the IDE's display language even when you select a different language for AI Quotas.
 
 ![AI Quotas overview and extension settings](media/screenshots/overview-and-settings.png)
 
-*Choose provider modes, CLI paths, notifications and the extension language.*
+*Keep quota cards beside your settings: choose provider modes, CLI paths, day boundaries and the interface language.*
 
 ## Enter Antigravity quotas manually
 
@@ -91,6 +92,14 @@ You can update or delete manual entries through the same command. Manual data ca
 AI Quotas launches your installed CLIs to request quota information. It does not ask you to paste account passwords or API keys, and it does not read or store CLI authentication tokens itself.
 
 Quota snapshots, manual entries, status bar selections, and notification history are stored in the local IDE profile. The extension does not add its own telemetry or send data to an AI Quotas server. The CLIs may contact their providers and use their own authentication, storage, and telemetry settings.
+
+## Shared Claude and GPT quota in Antigravity
+
+Antigravity may report **Claude and GPT models** as one shared quota group. AI Quotas displays that group alongside Codex and Gemini and lets you choose whether to show it in the status bar.
+
+<img src="media/screenshots/shared-model-quota.png" alt="Antigravity shared Claude and GPT models quota card with weekly balance, daily plan and five-hour quota" width="420">
+
+*One card for the shared quota returned by Antigravity. The ⏱ — indicator means the provider did not supply a reset time.*
 
 ## Compatibility and limitations
 
