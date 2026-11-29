@@ -82,7 +82,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 
 .chart {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 200px) 76px;
   gap: 16px;
   align-items: center;
 }
@@ -146,12 +146,10 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .status-toggle input { margin: 0; accent-color: var(--vscode-focusBorder); }
 .status-toggle input:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 3px; }
 
-@container (max-width: 365px) {
+@container (max-width: 240px) {
   .chart { grid-template-columns: minmax(0, 1fr); }
   .five-window { justify-items: start; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 12px; }
   .five-reset { text-align: left; }
-  .card-footer { flex-direction: column; align-items: start; }
-  .freshness { flex: none; margin-left: 0; text-align: left; }
 }
 
 .vscode-high-contrast .card, .vscode-high-contrast-light .card { --track: var(--vscode-descriptionForeground); }
