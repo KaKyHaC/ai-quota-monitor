@@ -13,6 +13,7 @@ function escape(value) {
 
 const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
 const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+const graphemes = new Intl.Segmenter(locale, { granularity: 'grapheme' });
 const dayOfMonth = new Intl.DateTimeFormat(locale, { day: '2-digit' });
 
 function smoothTone(value) {
@@ -72,7 +73,7 @@ function dayPlan(group) {
     const value = bar.fraction * 100;
     const valueText = t('cycle.barFraction', percent(value));
     return `<li class="column${bar.current ? ' current' : ''}" title="${escape(`${label} · ${valueText}`)}">
-      <span class="bar-weekday" aria-hidden="true">${bar.start === undefined ? '' : escape(weekday.format(bar.start))}</span>
+      <span class="bar-weekday" aria-hidden="true">${bar.start === undefined ? '' : escape([...graphemes.segment(weekday.format(bar.start))].slice(0, 2).map(part => part.segment).join(''))}</span>
       <div class="bar-track tone-${bar.current ? 'day' : 'week'}" style="height:${bar.height * 36}px; margin-bottom:${(1 - bar.offset - bar.height) * 36}px"
         ${progressAttributes(value, escape(label), escape(valueText))}><div class="bar-fill" style="height:${value}%"></div></div>
       <span aria-hidden="true">${bar.start === undefined ? bar.day : escape(dayOfMonth.format(bar.start))}</span>
@@ -92,7 +93,14 @@ function resetText(window, now) {
 }
 
 function chartCard(provider, group, selected, now, brandIcons) {
-  const daily = group.budget ? group.budget.available / DAILY_SHARE * 100 : undefined;
+  const budget = group.budget;
+  const daily = budget ? budget.available / DAILY_SHARE * 100 : undefined;
+  const deficit = budget && Number.isFinite(budget.allowance) && Number.isFinite(budget.spent) ?
+    Math.min(0, (budget.allowance - budget.spent) / DAILY_SHARE * 100) : 0;
+  const dailyPart = daily === undefined ? undefined : Math.min(100, daily);
+  const extra = deficit < 0 ? deficit : Math.max(0, (daily ?? 0) - 100);
+  const extraText = Math.abs(extra) >= 0.05 ? `${extra < 0 ? '−' : '+'}${percent(Math.abs(extra))}` : '';
+  const dailyDescription = extraText ? t('budget.dailyWithExtra', percent(dailyPart), extraText) : t('budget.dailyOnly', percent(dailyPart));
   const fresh = isCurrent(group);
   const tones = {
     week: smoothTone(fresh ? group.weekly?.remaining : undefined),
@@ -122,8 +130,8 @@ function chartCard(provider, group, selected, now, brandIcons) {
     </div>
     <div class="chart"><div class="daily-column">${dayPlan(group)}
     <div class="daily-summary">
-      <div class="daily-number"><strong class="tone-day">${percent(daily)}</strong>
-        <span class="metric-label">${t('budget.availableToday')}</span></div>
+      <div class="daily-number" title="${escape(dailyDescription)}" aria-label="${escape(dailyDescription)}"><strong class="tone-day" aria-hidden="true">${percent(dailyPart)}</strong>
+        <span class="metric-label" aria-hidden="true">${t('budget.dailyCompact')}</span>${extraText ? `<strong class="daily-extra ${fresh ? (extra < 0 ? 'negative' : 'positive') : 'neutral'}" aria-hidden="true">${extraText}</strong>` : ''}</div>
       ${group.budget ? '' : `<p class="reset">${t('budget.unavailable')}</p>`}
     </div></div>
     <div class="five-window">${CircularProgressBar(group.fiveHour?.remaining, 'five')}

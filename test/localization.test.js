@@ -101,7 +101,10 @@ test('every selectable language has matching runtime and manifest translations',
       const group = { id: 'x', name: 'Codex', freshness: 'live', observedAt: now, weekly, dayBoundary: 'calendar', budget: dailyBudget(weekly, now, 'calendar') };
       const html = chartHtml([['codex', group, true]], { stylesheet: 'style', cspSource: 'test', now });
       assert.ok(html.includes(t('quota.weeklyRemaining')), ${JSON.stringify(language)});
-      assert.ok(html.includes(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(now)), ${JSON.stringify(language)});
+      const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(now);
+      const compact = [...new Intl.Segmenter(locale, { granularity: 'grapheme' }).segment(weekday)].slice(0, 2).map(part => part.segment).join('');
+      assert.ok(html.includes(compact), ${JSON.stringify(language)});
+      assert.ok(html.includes(t('budget.dailyCompact')), ${JSON.stringify(language)});
       selected = ${JSON.stringify(language)};
       vscode.env.language = 'xx';
       delete require.cache[require.resolve('./src/i18n')];

@@ -20,8 +20,9 @@ for (const mode of ['calendar', 'quotaCycle']) {
     const now = start + DAY;
     const html = render(mode, start + 7 * DAY, now);
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(start);
+    const compactWeekday = [...new Intl.Segmenter(locale, { granularity: 'grapheme' }).segment(weekday)].slice(0, 2).map(part => part.segment).join('');
     const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' });
-    assert.ok(html.includes(`class="bar-weekday" aria-hidden="true">${weekday}</span>`));
+    assert.ok(html.includes(`class="bar-weekday" aria-hidden="true">${compactWeekday}</span>`));
     assert.match(html, /aria-hidden="true">29<\/span>/);
     assert.match(html, /aria-hidden="true">01<\/span>/);
     assert.ok(html.includes(`${dateTime.format(start)} – ${dateTime.format(mode === 'calendar' ? new Date(2025, 11, 30).getTime() : start + DAY)}`));

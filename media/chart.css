@@ -123,9 +123,12 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .bar-weekday { white-space: nowrap; }
 .bar-track { width: 7px; height: 36px; display: flex; align-items: end; }
 .bar-fill { width: 100%; }
-.daily-number { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.daily-number strong { font-size: 20px; }
-.daily-number .metric-label { font-size: 11px; white-space: nowrap; }
+.daily-number { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.daily-number strong { font-size: 16px; }
+.daily-number .metric-label { font-size: 10px; }
+.daily-extra.positive { color: var(--vscode-charts-green); }
+.daily-extra.negative { color: var(--vscode-charts-red); }
+.daily-extra.neutral { color: var(--muted); }
 .daily-summary .reset { display: flex; flex-wrap: wrap; gap: 0 4px; }
 .circular-progress, .five-window { display: grid; justify-items: center; gap: 4px; }
 .five-window { text-align: center; }

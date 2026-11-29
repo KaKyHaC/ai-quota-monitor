@@ -98,7 +98,13 @@ test('cards distinguish shared models and display daily allowance as a fraction 
   const sharedCode = icons['ai-quota-shared-models'].default.fontCharacter.slice(1);
   assert.ok(html.includes(`&#x${sharedCode};`));
   assert.match(html, />65,1%<\/strong>/);
-  assert.match(render(DAILY_SHARE * 2), />200%<\/strong>/);
+  assert.match(render(DAILY_SHARE * 2), />100%<\/strong>/);
+  assert.match(render(DAILY_SHARE * 2), /daily-extra positive[^>]*>\+100%/);
+  assert.doesNotMatch(render(DAILY_SHARE), /daily-extra/);
+  const deficit = chartHtml([['google', { ...group, budget: { ...group.budget, available: 0, allowance: 10, spent: 10 + DAILY_SHARE * 0.3 } }]], { stylesheet: '', cspSource: '' });
+  assert.match(deficit, /daily-extra negative[^>]*>−30%/);
+  const stale = chartHtml([['google', { ...group, freshness: 'stale', budget: { ...group.budget, available: DAILY_SHARE * 1.5 } }]], { stylesheet: '', cspSource: '' });
+  assert.match(stale, /daily-extra neutral[^>]*>\+50%/);
   assert.match(render(0), />0%<\/strong>/);
   const gemini = chartHtml([['google', { ...group, name: 'Gemini Models' }]],
     { stylesheet: '/chart.css', cspSource: 'https://example.test' });
