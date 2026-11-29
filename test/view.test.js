@@ -37,7 +37,9 @@ test('per-group status selections persist and restore independently', async () =
   }
 
   const now = Date.now();
-  const group = (id, name) => ({ id, name, weekly: { remaining: 80, resetAt: now + 86400000 } });
+  const today = new Date(now);
+  const cycleStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12).getTime();
+  const group = (id, name) => ({ id, name, weekly: { remaining: 80, resetAt: cycleStart + 7 * 86400000 } });
   const sources = { google: { snapshot: { observedAt: now, groups: [
     group('gemini', 'Gemini Models'), group('shared', 'Claude and GPT models')
   ] } } };
@@ -45,7 +47,8 @@ test('per-group status selections persist and restore independently', async () =
   const storage = { get(key, fallback) { return stored[key] ?? fallback; },
     async update(key, value) { stored[key] = value; } };
   const context = { extensionUri: '/extension', globalState: storage, subscriptions: [] };
-  const view = createView(context, () => sources);
+  let mode = 'calendar';
+  const view = createView(context, () => sources, () => mode);
   view.render();
   assert.equal(items.filter(item => !item.disposed).length, 1);
 
@@ -56,6 +59,15 @@ test('per-group status selections persist and restore independently', async () =
   assert.match(webview.html, /brands\/gemini\.svg/);
   assert.match(webview.html, /brands\/claude\.svg/);
   assert.match(webview.html, /brands\/openai\.svg/);
+  assert.match(webview.html, /--day-count:8/);
+  assert.equal((items.find(item => !item.disposed).text.match(/\$\(ai-quota-bar-/g) ?? []).length, 8);
+  mode = 'quotaCycle';
+  view.render();
+  assert.match(webview.html, /--day-count:7/);
+  assert.equal((items.find(item => !item.disposed).text.match(/\$\(ai-quota-bar-/g) ?? []).length, 7);
+  mode = 'calendar';
+  view.render();
+  assert.match(webview.html, /--day-count:8/);
   receive({ type: 'setStatusVisibility', provider: 'google', groupId: 'shared', visible: true });
   receive({ type: 'setStatusVisibility', provider: 'google', groupId: 'gemini', visible: false });
   await new Promise(resolve => setImmediate(resolve));

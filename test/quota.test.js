@@ -160,3 +160,41 @@ test('calendar segments preserve the weekly budget across clock changes', () => 
     }`;
   execFileSync(process.execPath, ['-e', script], { cwd: require('node:path').join(__dirname, '..'), env: { ...process.env, TZ: 'Europe/Kyiv' } });
 });
+
+test('both modes allocate budgets at their own day boundaries and preserve carryover', () => {
+  const cycleStart = new Date(2026, 0, 5, 12).getTime();
+  const reset = cycleStart + WEEK;
+  const midnight = new Date(2026, 0, 6).getTime();
+  const remaining = quotaWindow(90, reset);
+  const calendarBefore = dailyBudget(remaining, midnight - 1, 'calendar');
+  const calendarAfter = dailyBudget(remaining, midnight, 'calendar');
+  const cycleAtMidnight = dailyBudget(remaining, midnight, 'quotaCycle');
+  assert.equal(calendarBefore.day, 1);
+  assert.equal(calendarBefore.pace, 'slow');
+  assert.equal(calendarAfter.day, 2);
+  assert.ok(Math.abs(calendarAfter.available - (150 / 7 - 10)) < 1e-9);
+  assert.equal(cycleAtMidnight.day, 1);
+  assert.equal(cycleAtMidnight.pace, 'normal');
+  assert.equal(dailyBudget(remaining, cycleStart + DAY - 1, 'quotaCycle').day, 1);
+  assert.equal(dailyBudget(remaining, cycleStart + DAY, 'quotaCycle').day, 2);
+  for (const mode of ['calendar', 'quotaCycle']) {
+    assert.equal(dailyBudget(remaining, reset, mode), undefined);
+    const last = dailyBudget(remaining, reset - 1, mode);
+    assert.equal(last.day, last.days);
+    assert.equal(last.endsAt, reset);
+    assert.equal(last.allowance, 100);
+    assert.equal(last.available, 90);
+  }
+});
+
+test('notification keys track day boundaries in each mode', () => {
+  const cycleStart = new Date(2026, 0, 5, 12).getTime();
+  const midnight = new Date(2026, 0, 6).getTime();
+  const weeklyLimit = quotaWindow(0, cycleStart + WEEK);
+  const key = (mode, time) => notificationKey('codex', { id: 'codex', freshness: 'live', weekly: weeklyLimit,
+    budget: dailyBudget(weeklyLimit, time, mode) });
+  assert.notEqual(key('calendar', midnight - 1), key('calendar', midnight));
+  assert.equal(key('quotaCycle', midnight - 1), key('quotaCycle', midnight));
+  assert.notEqual(key('quotaCycle', cycleStart + DAY - 1), key('quotaCycle', cycleStart + DAY));
+  assert.notEqual(key('calendar', midnight), key('quotaCycle', midnight));
+});

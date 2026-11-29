@@ -12,6 +12,7 @@ test('provider detection, settings and manual quotas work together', async () =>
   const inputs = [];
   const picks = [];
   let readSources;
+  const renderedModes = [];
   let onConfig;
   let codexCalls = 0;
   let codexFailure;
@@ -45,7 +46,7 @@ test('provider detection, settings and manual quotas work together', async () =>
         async codex() { codexCalls++; if (codexFailure) throw codexFailure; return [{ id: 'codex', name: 'Codex', weekly: { remaining: 50, resetAt: null } }]; },
         async google() { throw new MissingExecutable('not found'); }
       }) };
-      if (request === './view') return { createView(_context, read) { readSources = read; return { render() {} }; },
+      if (request === './view') return { createView(_context, read, readMode) { readSources = read; return { render() { renderedModes.push(readMode()); } }; },
         PROVIDERS: { codex: 'Codex', google: 'Antigravity' }, PACE: {} };
       return originalLoad.call(this, request, ...args);
     };
@@ -55,6 +56,14 @@ test('provider detection, settings and manual quotas work together', async () =>
     assert.equal(readSources().codex.available, true);
     assert.equal(readSources().google.available, false);
     assert.equal(readSources().codex.snapshot.groups[0].name, 'Codex');
+    assert.equal(renderedModes.at(-1), 'calendar');
+    values.dayBoundary = 'quotaCycle';
+    onConfig({ affectsConfiguration: name => name === 'aiQuotaMonitor' || name === 'aiQuotaMonitor.dayBoundary' });
+    assert.equal(renderedModes.at(-1), 'quotaCycle');
+    values.dayBoundary = 'calendar';
+    onConfig({ affectsConfiguration: name => name === 'aiQuotaMonitor' || name === 'aiQuotaMonitor.dayBoundary' });
+    assert.equal(renderedModes.at(-1), 'calendar');
+    await new Promise(resolve => setImmediate(resolve));
 
     const firstSnapshot = readSources().codex.snapshot;
     codexFailure = new QuotaError('Please sign in');

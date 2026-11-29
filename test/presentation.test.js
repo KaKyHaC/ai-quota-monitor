@@ -133,3 +133,20 @@ test('status bar uses the corresponding brand glyphs', () => {
     assert.ok(icons[`ai-quota-brand-${name}`]);
   }
 });
+
+
+test('calendar cards display partial first and last days and quota-cycle cards have seven full days', () => {
+  const start = new Date(2026, 0, 5, 12).getTime();
+  const weekly = quotaWindow(100, start + WEEK);
+  const options = { stylesheet: '/chart.css', cspSource: 'https://example.test', now: start };
+  const render = (mode) => chartHtml([['codex', { name: 'Codex', freshness: 'live', observedAt: start,
+    weekly, dayBoundary: mode, budget: dailyBudget(weekly, start, mode) }]], options);
+  const calendar = render('calendar');
+  assert.match(calendar, /--day-count:8/);
+  assert.match(calendar, /style="height:18px; margin-bottom:0px"/);
+  assert.match(calendar, /style="height:18px; margin-bottom:18px"/);
+  assert.equal((calendar.match(/class="column(?: current)?"/g) ?? []).length, 8);
+  const cycle = render('quotaCycle');
+  assert.match(cycle, /--day-count:7/);
+  assert.equal((cycle.match(/style="height:36px; margin-bottom:0px"/g) ?? []).length, 7);
+});
