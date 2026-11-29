@@ -75,7 +75,14 @@ function statusTooltip(label, source, group, now) {
     if (source.error) { warning(source.error); md.appendMarkdown('\n\n'); }
     text(`${FRESHNESS[group.freshness]} · ${t('time.dateAndAge', dateTime.format(group.observedAt), age(now - group.observedAt))}`);
     md.appendMarkdown('\n\n');
-    text(t('status.helpShort')); line(); text(t('status.openOverview'));
+    const words = t('status.helpShort').split(/\s+/);
+    let width = 0;
+    for (const word of words) {
+      if (width && width + word.length + 1 > 38) { line(); width = 0; }
+      if (width) { text(' '); width++; }
+      text(word); width += word.length;
+    }
+    line(); text(t('status.openOverview'));
     return md;
   }
   bold(label);

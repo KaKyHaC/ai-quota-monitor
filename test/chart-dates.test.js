@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const { chartHtml } = require('../src/chart');
 const { DAY, dailyBudget } = require('../src/quota');
 const { locale } = require('../src/i18n');
+const { tooltipCard } = require('../src/tooltip-card');
 
 function render(mode, resetAt, now) {
   const weekly = { remaining: 70, resetAt };
@@ -25,6 +26,12 @@ for (const mode of ['calendar', 'quotaCycle']) {
     assert.match(html, /aria-hidden="true">01<\/span>/);
     assert.ok(html.includes(`${dateTime.format(start)} – ${dateTime.format(mode === 'calendar' ? new Date(2025, 11, 30).getTime() : start + DAY)}`));
     assert.equal((html.match(/class="column current"/g) || []).length, 1);
+    const weekly = { remaining: 70, resetAt: start + 7 * DAY };
+    const group = { name: 'Codex', weekly, dayBoundary: mode, budget: dailyBudget(weekly, now, mode), freshness: 'live' };
+    const svg = Buffer.from(tooltipCard(group, now, 2).split(',')[1], 'base64').toString();
+    assert.ok(svg.includes(`>${weekday}</text>`));
+    assert.ok(svg.includes('>29</text>'));
+    assert.ok(svg.includes('>01</text>'));
     assert.match(html, new RegExp(`--day-count:${mode === 'calendar' ? 8 : 7}`));
   });
 }
