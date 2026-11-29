@@ -84,10 +84,9 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(76px, auto);
   gap: 20px;
-  align-items: center;
+  align-items: start;
 }
 .daily-column, .day-plan, .five-window { min-width: 0; }
-.day-plan { padding-top: 5px; }
 .daily-summary { margin-top: 10px; }
 .five-reset { margin-top: 4px; text-align: center; }
 .bars {
