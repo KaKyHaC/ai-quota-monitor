@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- Add translations for all 15 VS Code display locales, including Simplified and Traditional Chinese.
+- Localize extension metadata and format chart dates and weekdays for the selected language.
+
 ## 0.4.1
 
 - Clarify Codex and Antigravity support in the catalog title and description.
