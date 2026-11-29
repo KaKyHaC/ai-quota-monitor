@@ -4,6 +4,7 @@ const vscode = require('vscode');
 const { t } = require('./i18n');
 const { visibleGroups, planBars } = require('./quota');
 const { chartHtml } = require('./chart');
+const { tooltipCard } = require('./tooltip-card');
 const {
   PROVIDERS, PACE, FRESHNESS, number, dateTime, age, percent, windowDetails,
   quotaLevels, highestQuotaLevel, planIcons, ringIcon, statusProviderIcons
@@ -67,6 +68,16 @@ function statusTooltip(label, source, group, now) {
     text(value);
     md.appendMarkdown('</span>');
   };
+  if (group) {
+    const uri = tooltipCard(group, now, vscode.window.activeColorTheme?.kind);
+    md.appendMarkdown(`![${label.replace(/[\[\]\\]/g, '\\$&')}](${uri})\n\n`);
+    if (group.budget) { text(PACE[group.budget.pace]); md.appendMarkdown('\n\n'); }
+    if (source.error) { warning(source.error); md.appendMarkdown('\n\n'); }
+    text(`${FRESHNESS[group.freshness]} · ${t('time.dateAndAge', dateTime.format(group.observedAt), age(now - group.observedAt))}`);
+    md.appendMarkdown('\n\n');
+    text(t('status.helpShort')); line(); text(t('status.openOverview'));
+    return md;
+  }
   bold(label);
   if (group?.budget) {
     line();
@@ -132,6 +143,9 @@ function createView(context, readSources, readMode = () => 'calendar') {
   let chartView;
   let lastChartHtml;
   const status = new Map();
+  if (vscode.window.onDidChangeActiveColorTheme) {
+    context.subscriptions.push(vscode.window.onDidChangeActiveColorTheme(() => render()));
+  }
   const visibilityKey = 'statusVisibility.v1';
   let visibility = context.globalState.get(visibilityKey, {});
   let pendingSave = Promise.resolve();
