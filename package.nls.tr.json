@@ -64,5 +64,8 @@
   "icon.brand-codex": "Codex marka simgesi",
   "icon.brand-gemini": "Gemini marka simgesi",
   "icon.brand-claude": "Claude marka simgesi",
-  "icon.brand-openai": "OpenAI marka simgesi"
+  "icon.brand-openai": "OpenAI marka simgesi",
+  "config.tooltipStyle": "Style of the status bar hover tooltip.",
+  "config.tooltipStyle.visual": "Visual card",
+  "config.tooltipStyle.text": "Text tooltip"
 }

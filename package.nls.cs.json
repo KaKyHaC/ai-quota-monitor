@@ -64,5 +64,8 @@
   "icon.brand-codex": "Ikona značky Codex",
   "icon.brand-gemini": "Ikona značky Gemini",
   "icon.brand-claude": "Ikona značky Claude",
-  "icon.brand-openai": "Ikona značky OpenAI"
+  "icon.brand-openai": "Ikona značky OpenAI",
+  "config.tooltipStyle": "Style of the status bar hover tooltip.",
+  "config.tooltipStyle.visual": "Visual card",
+  "config.tooltipStyle.text": "Text tooltip"
 }

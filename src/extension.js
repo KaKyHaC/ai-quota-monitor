@@ -85,7 +85,8 @@ function activate(context) {
   }
   const providers = createProviders(vscode, context.extensionPath);
   const readMode = () => vscode.workspace.getConfiguration('aiQuotaMonitor').get('dayBoundary', 'calendar');
-  const view = createView(context, () => sources, readMode);
+  const readTooltipStyle = () => vscode.workspace.getConfiguration('aiQuotaMonitor').get('tooltipStyle', 'visual');
+  const view = createView(context, () => sources, readMode, readTooltipStyle);
   let lastPoll = -Infinity;
   let inFlight;
   let repoll = false;

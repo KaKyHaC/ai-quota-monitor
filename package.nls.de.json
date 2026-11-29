@@ -64,5 +64,8 @@
   "icon.brand-codex": "Markensymbol Codex",
   "icon.brand-gemini": "Markensymbol Gemini",
   "icon.brand-claude": "Markensymbol Claude",
-  "icon.brand-openai": "Markensymbol OpenAI"
+  "icon.brand-openai": "Markensymbol OpenAI",
+  "config.tooltipStyle": "Style of the status bar hover tooltip.",
+  "config.tooltipStyle.visual": "Visual card",
+  "config.tooltipStyle.text": "Text tooltip"
 }

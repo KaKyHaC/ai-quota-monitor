@@ -64,5 +64,8 @@
   "icon.brand-codex": "Значок бренда Codex",
   "icon.brand-gemini": "Значок бренда Gemini",
   "icon.brand-claude": "Значок бренда Claude",
-  "icon.brand-openai": "Значок бренда OpenAI"
+  "icon.brand-openai": "Значок бренда OpenAI",
+  "config.tooltipStyle": "Вид подсказки при наведении на индикатор в нижней строке.",
+  "config.tooltipStyle.visual": "Визуальная карточка",
+  "config.tooltipStyle.text": "Текстовая справка"
 }

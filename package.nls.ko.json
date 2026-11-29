@@ -64,5 +64,8 @@
   "icon.brand-codex": "Codex 브랜드 아이콘",
   "icon.brand-gemini": "Gemini 브랜드 아이콘",
   "icon.brand-claude": "Claude 브랜드 아이콘",
-  "icon.brand-openai": "OpenAI 브랜드 아이콘"
+  "icon.brand-openai": "OpenAI 브랜드 아이콘",
+  "config.tooltipStyle": "Style of the status bar hover tooltip.",
+  "config.tooltipStyle.visual": "Visual card",
+  "config.tooltipStyle.text": "Text tooltip"
 }

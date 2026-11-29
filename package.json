@@ -2,7 +2,7 @@
   "name": "ai-quota-monitor",
   "displayName": "AI Quotas: Codex & Antigravity",
   "description": "%extension.description%",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "publisher": "kakyhac",
   "engines": {
     "vscode": "^1.90.0"
@@ -505,6 +505,14 @@
           "default": "auto",
           "scope": "application",
           "description": "%config.language%"
+        },
+        "aiQuotaMonitor.tooltipStyle": {
+          "type": "string",
+          "enum": ["visual", "text"],
+          "enumItemLabels": ["%config.tooltipStyle.visual%", "%config.tooltipStyle.text%"],
+          "default": "visual",
+          "scope": "application",
+          "description": "%config.tooltipStyle%"
         },
         "aiQuotaMonitor.dayBoundary": {
           "type": "string",

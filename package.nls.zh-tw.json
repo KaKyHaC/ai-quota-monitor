@@ -64,5 +64,8 @@
   "icon.brand-codex": "Codex 品牌圖示",
   "icon.brand-gemini": "Gemini 品牌圖示",
   "icon.brand-claude": "Claude 品牌圖示",
-  "icon.brand-openai": "OpenAI 品牌圖示"
+  "icon.brand-openai": "OpenAI 品牌圖示",
+  "config.tooltipStyle": "Style of the status bar hover tooltip.",
+  "config.tooltipStyle.visual": "Visual card",
+  "config.tooltipStyle.text": "Text tooltip"
 }

@@ -115,7 +115,7 @@ function statusTooltip(label, source, group, now) {
   return md;
 }
 
-function setStatus(item, provider, source, group, now) {
+function setStatus(item, provider, source, group, now, tooltipStyle) {
   const label = group?.name ?? (provider === 'google' ? 'Gemini' : PROVIDERS[provider]);
   const five = group?.fiveHour?.remaining;
   const severity = highestQuotaLevel(quotaLevels(group));
@@ -132,10 +132,14 @@ function setStatus(item, provider, source, group, now) {
     label: [label, weekDetails, dailyDetails, fiveDetails, freshness].filter(Boolean).join('. '),
     role: 'button'
   };
-  item.tooltip = statusTooltip(label, source, group, now);
+  item.tooltip = tooltipStyle === 'text' ? [label, weekDetails, dailyDetails, fiveDetails, freshness,
+    group?.budget && PACE[group.budget.pace], source.error,
+    !group && !source.error && t('source.waitingFirst'), t('status.weeklyBarsHelp'),
+    t('status.colorHelp'), t('status.openOverview')].filter(Boolean).join('\n') :
+    statusTooltip(label, source, group, now);
 }
 
-function createView(context, readSources, readMode = () => 'calendar') {
+function createView(context, readSources, readMode = () => 'calendar', readTooltipStyle = () => 'visual') {
   const changes = new vscode.EventEmitter();
   const summaryId = 'aiQuotaMonitor.summary';
   const chartId = 'aiQuotaMonitor.chart';
@@ -259,7 +263,7 @@ function createView(context, readSources, readMode = () => 'calendar') {
           status.set(key, item);
         }
         item.name = `AI Quotas · ${PROVIDERS[provider]} · ${group.name}`;
-        setStatus(item, provider, source, group, now);
+        setStatus(item, provider, source, group, now, readTooltipStyle());
         item.show();
       }
     }

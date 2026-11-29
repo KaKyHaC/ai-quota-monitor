@@ -55,9 +55,18 @@ test('per-group status selections persist and restore independently', async () =
     async update(key, value) { stored[key] = value; } };
   const context = { extensionUri: '/extension', globalState: storage, subscriptions: [] };
   let mode = 'calendar';
-  const view = createView(context, () => sources, () => mode);
+  let tooltipStyle = 'visual';
+  const view = createView(context, () => sources, () => mode, () => tooltipStyle);
   view.render();
   assert.equal(items.filter(item => !item.disposed).length, 1);
+  assert.match(items.find(item => !item.disposed).tooltip.value, /data:image\/svg\+xml;base64/);
+  tooltipStyle = 'text';
+  view.render();
+  assert.equal(typeof items.find(item => !item.disposed).tooltip, 'string');
+  assert.match(items.find(item => !item.disposed).tooltip, /Gemini Models/);
+  tooltipStyle = 'visual';
+  view.render();
+  assert.match(items.find(item => !item.disposed).tooltip.value, /data:image\/svg\+xml;base64/);
 
   let receive;
   const webview = { cspSource: 'https://example.test', asWebviewUri: uri => uri,
