@@ -1,5 +1,5 @@
 {
-  "extension.description": "Verfolgen Sie Codex- und Antigravity-Quoten, Zeiten bis zur Zurücksetzung und ein Tagesbudget. Planen Sie Ihr Wochenlimit über Seiten- und Statusleiste.",
+  "extension.description": "Überwache Codex- und Antigravity-Kontingente, das Zurücksetzen der Limits und dein tägliches KI-Budget in Seitenleiste und Statusleiste.",
   "view.overview": "Übersicht",
   "view.summary": "Quoten und Tagesbudget",
   "command.refresh": "Quoten aktualisieren",

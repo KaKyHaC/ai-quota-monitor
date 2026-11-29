@@ -1,5 +1,5 @@
 {
-  "extension.description": "Track Codex and Antigravity quotas, reset countdowns, and a daily usage budget. Plan your weekly allowance from the sidebar and status bar.",
+  "extension.description": "Monitor Codex and Antigravity quotas, track rate-limit resets, and plan your daily AI usage budget from the sidebar and status bar.",
   "view.overview": "Overview",
   "view.summary": "Quotas and daily budget",
   "command.refresh": "Refresh quotas",

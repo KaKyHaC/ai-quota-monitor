@@ -1,5 +1,5 @@
 {
-  "extension.description": "Codex ve Antigravity kotalarını, sıfırlama süresini ve günlük kullanım bütçesini takip edin. Haftalık sınırınızı kenar ve durum çubuklarından planlayın.",
+  "extension.description": "Codex ve Antigravity kotalarını, limit sıfırlanmalarını ve günlük yapay zekâ kullanım bütçenizi kenar çubuğunda ve durum çubuğunda takip edin.",
   "view.overview": "Genel görünüm",
   "view.summary": "Kotalar ve günlük bütçe",
   "command.refresh": "Kotaları yenile",

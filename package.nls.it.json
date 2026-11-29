@@ -1,5 +1,5 @@
 {
-  "extension.description": "Monitora le quote Codex e Antigravity, i tempi di ripristino e un budget giornaliero. Pianifica il limite settimanale dalla barra laterale e dalla barra di stato.",
+  "extension.description": "Monitora le quote Codex e Antigravity, il ripristino dei limiti e il budget giornaliero AI nella barra laterale e nella barra di stato.",
   "view.overview": "Panoramica",
   "view.summary": "Quote e budget giornaliero",
   "command.refresh": "Aggiorna quote",

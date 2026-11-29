@@ -1,5 +1,5 @@
 {
-  "extension.description": "追蹤 Codex 和 Antigravity 配額、重設倒數及每日用量預算。透過側邊欄和狀態列規劃每週限額。",
+  "extension.description": "在側邊欄和狀態列中監控 Codex 與 Antigravity 配額、速率限制重設時間及每日 AI 使用預算。",
   "view.overview": "概觀",
   "view.summary": "配額和每日預算",
   "command.refresh": "重新整理配額",

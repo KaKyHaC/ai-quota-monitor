@@ -1,5 +1,5 @@
 {
-  "extension.description": "Sledujte kvóty Codex a Antigravity, čas do obnovení a denní rozpočet. Plánujte týdenní limit z postranního a stavového řádku.",
+  "extension.description": "Sledujte kvóty Codex a Antigravity, obnovení limitů a denní rozpočet pro AI v postranním panelu a stavovém řádku.",
   "view.overview": "Přehled",
   "view.summary": "Kvóty a denní rozpočet",
   "command.refresh": "Obnovit kvóty",

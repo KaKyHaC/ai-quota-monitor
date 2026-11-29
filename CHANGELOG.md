@@ -1,9 +1,17 @@
 # Changelog
 
-## 0.4.2
+## 0.4.3
+
+- Refresh quotas by clicking a card’s freshness indicator.
+- Show an accessible indicator when a reset time is unknown.
+- Refresh the documentation and marketplace search metadata.
+
+## 0.4.2 (unpublished)
 
 - Add translations for all 15 VS Code display locales, including Simplified and Traditional Chinese.
 - Localize extension metadata and format chart dates and weekdays for the selected language.
+- Choose local calendar days or 24-hour quota-cycle days for the daily budget.
+- Add detailed status bar tooltips and improve the card layout.
 
 ## 0.4.1
 

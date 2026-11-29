@@ -1,5 +1,5 @@
 {
-  "extension.description": "Acompanhe as cotas do Codex e do Antigravity, o tempo até a redefinição e um orçamento diário. Planeje o limite semanal pela barra lateral e pela barra de status.",
+  "extension.description": "Monitore as cotas do Codex e Antigravity, a renovação dos limites e seu orçamento diário de IA na barra lateral e na barra de status.",
   "view.overview": "Visão geral",
   "view.summary": "Cotas e orçamento diário",
   "command.refresh": "Atualizar cotas",

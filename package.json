@@ -2,7 +2,7 @@
   "name": "ai-quota-monitor",
   "displayName": "AI Quotas: Codex & Antigravity",
   "description": "%extension.description%",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "publisher": "kakyhac",
   "engines": {
     "vscode": "^1.90.0"
@@ -539,13 +539,17 @@
   "keywords": [
     "codex",
     "antigravity",
+    "gemini",
+    "openai",
     "ai",
     "quota",
+    "quota-monitor",
     "usage",
+    "usage-monitor",
     "rate-limit",
+    "reset-countdown",
     "status-bar",
     "daily-budget",
-    "weekly-limit",
-    "quota-monitor"
+    "weekly-limit"
   ]
 }

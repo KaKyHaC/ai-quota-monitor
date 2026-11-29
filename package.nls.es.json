@@ -1,5 +1,5 @@
 {
-  "extension.description": "Consulta las cuotas de Codex y Antigravity, la cuenta atrás para su restablecimiento y un presupuesto diario. Planifica tu límite semanal desde la barra lateral y la barra de estado.",
+  "extension.description": "Supervisa las cuotas de Codex y Antigravity, el reinicio de límites y tu presupuesto diario de IA en la barra lateral y de estado.",
   "view.overview": "Vista general",
   "view.summary": "Cuotas y presupuesto diario",
   "command.refresh": "Actualizar cuotas",

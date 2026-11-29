@@ -1,5 +1,5 @@
 {
-  "extension.description": "Suivez les quotas Codex et Antigravity, les délais de réinitialisation et un budget quotidien. Planifiez votre limite hebdomadaire depuis la barre latérale et la barre d’état.",
+  "extension.description": "Suivez les quotas Codex et Antigravity, la réinitialisation des limites et votre budget quotidien IA dans la barre latérale et la barre d’état.",
   "view.overview": "Vue d’ensemble",
   "view.summary": "Quotas et budget quotidien",
   "command.refresh": "Actualiser les quotas",

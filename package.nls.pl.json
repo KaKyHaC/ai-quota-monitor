@@ -1,5 +1,5 @@
 {
-  "extension.description": "Śledź limity Codex i Antigravity, czas do resetu i dzienny budżet użycia. Planuj limit tygodniowy na pasku bocznym i pasku stanu.",
+  "extension.description": "Monitoruj limity Codex i Antigravity, czas ich resetowania oraz dzienny budżet AI na pasku bocznym i pasku stanu.",
   "view.overview": "Przegląd",
   "view.summary": "Limity i budżet dzienny",
   "command.refresh": "Odśwież limity",

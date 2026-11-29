@@ -1,12 +1,12 @@
 # AI Quotas: Codex & Antigravity
 
-**See your remaining quota. Make your weekly allowance last.**
+**Know your limits. Make your AI quota last.**
 
 Track Codex and Antigravity quotas, reset countdowns, and a daily usage budget without leaving your editor. AI Quotas shows your weekly and five-hour balances in the sidebar and status bar, then turns your weekly allowance into a practical daily plan.
 
 Unused daily allowance carries forward, so you can see when there is room to use more and when to slow down. The daily budget is a planning estimate; your provider’s actual rate limits still apply.
 
-Built for Antigravity IDE. The interface is available in all 15 VS Code display locales, with an independent language selector.
+Built for Antigravity IDE, with an interface available in 15 languages and an independent language selector.
 
 ## At a glance
 
@@ -21,10 +21,10 @@ Built for Antigravity IDE. The interface is available in all 15 VS Code display 
 ## Quota monitoring and daily planning
 
 - **Weekly and five-hour balances** for the quota groups your providers return.
-- **Reset countdowns** for each available quota window.
+- **Rate-limit reset countdowns** for each available quota window; unknown reset times are clearly marked.
 - **A daily usage budget** that accounts for unused allowance and overspending.
-- **Compact status bar indicators** for the groups you choose.
-- **Freshness labels** that distinguish automatic, manual, and stale data.
+- **Compact status bar indicators** for the groups you choose, with detailed quota and reset information on hover.
+- **Freshness labels** that distinguish automatic, manual, and stale data; click a card’s freshness label to refresh.
 - **Notifications** when your daily budget runs out or a reserve remains near the end of the weekly cycle.
 
 Codex and Antigravity are detected through their local CLIs. Unavailable sources are hidden in automatic mode. You can also enter Antigravity quotas manually.
@@ -44,7 +44,7 @@ Quotas refresh every five minutes while the IDE window is active. Use **AI Quota
 
 ### Weekly balance
 
-The percentage and horizontal bar show the remaining weekly quota. Seven columns divide that quota into equal daily shares. Usage empties the columns from left to right; a marker identifies the current day of the weekly cycle.
+The percentage and horizontal bar show the remaining weekly quota. Columns divide that quota into daily shares. Usage empties the columns from left to right; a marker identifies the current day of the weekly cycle.
 
 By default, days follow local calendar dates and change at midnight. A weekly cycle that starts or ends during a day has partial first and last bars, so it can span eight bars. Their shares are proportional to their duration. The **Day Boundary** setting can instead use seven 24-hour days aligned with the weekly quota reset. Changes apply immediately.
 
@@ -84,7 +84,7 @@ Card selections in the status bar are remembered between sessions. Command names
 
 Run **AI Quotas: Enter Antigravity quotas manually**. Select an existing group or add one, enter the remaining percentage, and optionally enter its reset time in local `YYYY-MM-DD HH:MM` format. Leave a quota window blank to skip it.
 
-You can update or delete manual entries through the same command. Manual data is used when the automatic snapshot is unavailable or stale; a fresh automatic snapshot takes precedence. Manual entries also become stale and should be updated when needed.
+You can update or delete manual entries through the same command. Manual data can replace an unavailable or stale automatic snapshot when the manual entry is at least as recent; a fresh automatic snapshot takes precedence. Manual entries also become stale and should be updated when needed.
 
 ## Data and privacy
 

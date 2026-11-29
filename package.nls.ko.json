@@ -1,5 +1,5 @@
 {
-  "extension.description": "Codex와 Antigravity 할당량, 초기화까지 남은 시간 및 일일 사용 예산을 확인합니다. 사이드바와 상태 표시줄에서 주간 한도를 계획하세요.",
+  "extension.description": "사이드바와 상태 표시줄에서 Codex 및 Antigravity 할당량, 제한 초기화, 일일 AI 사용 예산을 확인하세요.",
   "view.overview": "개요",
   "view.summary": "할당량 및 일일 예산",
   "command.refresh": "할당량 새로 고침",

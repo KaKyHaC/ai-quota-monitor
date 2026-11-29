@@ -1,5 +1,5 @@
 {
-  "extension.description": "Codex と Antigravity のクォータ、リセットまでの時間、日次使用予算を確認します。サイドバーとステータスバーで週間上限を計画できます。",
+  "extension.description": "Codex と Antigravity のクォータ、制限のリセット、AI の日々の利用予算をサイドバーとステータスバーで確認できます。",
   "view.overview": "概要",
   "view.summary": "クォータと日次予算",
   "command.refresh": "クォータを更新",
