@@ -21,21 +21,21 @@ test('weekly bars show spending from left to right independently of the current 
 });
 
 test('unused shares carry over and overspending reduces the next day’s allowance', () => {
-  const third = dailyBudget(weekly(80), start + 2 * DAY);
+  const third = dailyBudget(weekly(80), start + 2 * DAY, 'quotaCycle');
   assert.equal(third.day, 3);
   assert.equal(third.endsAt, start + 3 * DAY);
   assert.equal(third.available.toFixed(1), '22.9');
-  assert.equal(dailyBudget(weekly(80), start).pace, 'slow');
-  assert.equal(dailyBudget(weekly(80), start + DAY).available.toFixed(1), '8.6');
+  assert.equal(dailyBudget(weekly(80), start, 'quotaCycle').pace, 'slow');
+  assert.equal(dailyBudget(weekly(80), start + DAY, 'quotaCycle').available.toFixed(1), '8.6');
 });
 
 test('exact budget exhaustion, final day reserve and weekly reset', () => {
-  assert.equal(dailyBudget(weekly(100 - 100 / 7), start).pace, 'slow');
-  assert.equal(dailyBudget(weekly(50), start + 5 * DAY - 1).pace, 'normal');
-  assert.equal(dailyBudget(weekly(50), start + 5 * DAY).pace, 'reserve');
-  assert.equal(dailyBudget(weekly(20), resetAt - 1).pace, 'normal');
-  assert.equal(dailyBudget(weekly(20), resetAt), undefined);
-  assert.equal(dailyBudget(weekly(100), start - 1), undefined);
+  assert.equal(dailyBudget(weekly(100 - 100 / 7), start, 'quotaCycle').pace, 'slow');
+  assert.equal(dailyBudget(weekly(50), start + 5 * DAY - 1, 'quotaCycle').pace, 'normal');
+  assert.equal(dailyBudget(weekly(50), start + 5 * DAY, 'quotaCycle').pace, 'reserve');
+  assert.equal(dailyBudget(weekly(20), resetAt - 1, 'quotaCycle').pace, 'normal');
+  assert.equal(dailyBudget(weekly(20), resetAt, 'quotaCycle'), undefined);
+  assert.equal(dailyBudget(weekly(100), start - 1, 'quotaCycle'), undefined);
   assert.equal(dailyBudget(quotaWindow(100, null), start), undefined);
 });
 
@@ -61,7 +61,7 @@ test('expired quota windows, stale snapshots and manual replacement are independ
 test('notification deduplication distinguishes daily warnings and weekly reserve', () => {
   function key(remaining, day) {
     const group = { id: 'codex', weekly: weekly(remaining), freshness: 'live',
-      budget: dailyBudget(weekly(remaining), start + (day - 1) * DAY) };
+      budget: dailyBudget(weekly(remaining), start + (day - 1) * DAY, 'quotaCycle') };
     return notificationKey('codex', group);
   }
   assert.notEqual(key(10, 1), key(10, 2));
@@ -118,4 +118,45 @@ test('manual quota can replace stale data but not a newer live response', () => 
   const live = visibleGroups(source, start + HOUR + 1)[0];
   assert.equal(live.freshness, 'live');
   assert.equal(live.weekly.remaining, 80);
+});
+
+test('calendar days split the cycle at local midnight and allocate partial shares', () => {
+  const localStart = new Date(2026, 0, 5, 12).getTime();
+  const reset = localStart + WEEK;
+  const weeklyLimit = quotaWindow(100, reset);
+  const midnight = new Date(2026, 0, 6).getTime();
+  const first = dailyBudget(weeklyLimit, localStart);
+  assert.equal(first.day, 1);
+  assert.equal(first.days, 8);
+  assert.equal(first.endsAt, midnight);
+  assert.ok(Math.abs(first.allowance - 50 / 7) < 1e-9);
+  assert.equal(dailyBudget(weeklyLimit, midnight - 1).day, 1);
+  assert.equal(dailyBudget(weeklyLimit, midnight).day, 2);
+  assert.equal(dailyBudget(weeklyLimit, reset - 1).day, 8);
+  const bars = planBars({ weekly: weeklyLimit, budget: first, dayBoundary: 'calendar' });
+  assert.equal(bars.length, 8);
+  assert.equal(bars[0].height, 0.5);
+  assert.equal(bars[0].offset, 0.5);
+  assert.equal(bars[7].height, 0.5);
+  assert.equal(bars[7].offset, 0);
+  assert.equal(dailyBudget(weeklyLimit, reset), undefined);
+  assert.equal(dailyBudget(quotaWindow(100, new Date(2026, 0, 12).getTime()), localStart).days, 7);
+});
+
+test('calendar segments preserve the weekly budget across clock changes', () => {
+  const { execFileSync } = require('node:child_process');
+  const script = `
+    const assert = require('node:assert/strict');
+    const { cycleSegments, WEEK, HOUR, dailyBudget, quotaWindow } = require('./src/quota');
+    for (const start of [new Date(2026, 2, 23, 12).getTime(), new Date(2026, 9, 19, 12).getTime()]) {
+      const end = start + WEEK;
+      const segments = cycleSegments(end);
+      assert.equal(segments.reduce((sum, x) => sum + x.end - x.start, 0), WEEK);
+      assert.ok(segments.some(x => x.end - x.start === 23 * HOUR || x.end - x.start === 25 * HOUR));
+      assert.equal(dailyBudget(quotaWindow(100, end), end - 1).allowance, 100);
+      for (let i = 1; i < segments.length; i++) {
+        assert.equal(dailyBudget(quotaWindow(100, end), segments[i].start).day, i + 1);
+      }
+    }`;
+  execFileSync(process.execPath, ['-e', script], { cwd: require('node:path').join(__dirname, '..'), env: { ...process.env, TZ: 'Europe/Kyiv' } });
 });

@@ -12,5 +12,8 @@
   "config.language": "AI Quotas interface language. Reload the window to apply; command and settings labels follow the IDE language.",
   "config.language.auto": "Automatic (IDE language)",
   "config.language.ru": "Русский",
-  "config.language.en": "English"
+  "config.language.en": "English",
+  "config.dayBoundary": "Day boundaries for the bars and daily budget.",
+  "config.dayBoundary.calendar": "Calendar days (local time)",
+  "config.dayBoundary.quotaCycle": "Quota cycle days (24 hours)"
 }

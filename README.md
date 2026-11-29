@@ -46,9 +46,11 @@ Quotas refresh every five minutes while the IDE window is active. Use **AI Quota
 
 The percentage and horizontal bar show the remaining weekly quota. Seven columns divide that quota into equal daily shares. Usage empties the columns from left to right; a marker identifies the current day of the weekly cycle.
 
+By default, days follow local calendar dates and change at midnight. A weekly cycle that starts or ends during a day has partial first and last bars, so it can span eight bars. Their shares are proportional to their duration. The **Day Boundary** setting can instead use seven 24-hour days aligned with the weekly quota reset. Changes apply immediately.
+
 ### Available today
 
-AI Quotas starts its daily plan at the provider's weekly reset. Each day adds one seventh of the weekly quota to the cumulative allowance. Unused allowance carries forward; earlier overspending reduces what is available later.
+AI Quotas starts its daily plan at the provider's weekly reset. Each day adds a share of the weekly quota to the cumulative allowance, proportional to the time in that day within the cycle. Unused allowance carries forward; earlier overspending reduces what is available later.
 
 **Available today** expresses the remaining daily budget relative to one daily share. It can exceed 100% when you have saved allowance. For example, 150% means you have one and a half daily shares available.
 
@@ -69,6 +71,7 @@ Open the extension's settings to configure:
 | **Codex Mode** / **Google Mode** | `auto` detects the CLI and hides missing sources; `on` also shows errors when the CLI is missing; `off` disables the source. Google Mode controls Antigravity. |
 | **Codex Path** / **Agy Path** | Override CLI discovery with an absolute executable path. |
 | **Language** | Choose automatic, Russian, or English. Reload the window to apply. Automatic follows the IDE language, falling back to English. |
+| **Day Boundary** | Choose local calendar days (default) or 24-hour quota-cycle days. |
 | **Notifications** | Enable or disable daily budget and end-of-cycle reserve notifications. |
 
 Card selections in the status bar are remembered between sessions. Command names and settings descriptions follow the IDE's display language even when you select a different language for AI Quotas.

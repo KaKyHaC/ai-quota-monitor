@@ -16,26 +16,50 @@ function visibleWindow(window, now) {
   return window && (window.resetAt === null || window.resetAt > now) ? window : undefined;
 }
 
-function dailyBudget(weekly, now) {
-  if (!weekly?.resetAt || now >= weekly.resetAt || now < weekly.resetAt - WEEK) return undefined;
+function cycleSegments(resetAt, mode = 'calendar') {
+  const start = resetAt - WEEK;
+  if (mode === 'quotaCycle') return Array.from({ length: 7 }, (_, i) => ({
+    start: start + i * DAY, end: start + (i + 1) * DAY, height: 1, offset: 0
+  }));
+  const segments = [];
+  let cursor = start;
+  while (cursor < resetAt) {
+    const date = new Date(cursor);
+    const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+    const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
+    const end = Math.min(next, resetAt);
+    const dayLength = next - midnight;
+    segments.push({ start: cursor, end, height: (end - cursor) / dayLength,
+      offset: (cursor - midnight) / dayLength });
+    cursor = end;
+  }
+  return segments;
+}
 
-  const day = 7 - Math.ceil((weekly.resetAt - now) / DAY) + 1;
+function dailyBudget(weekly, now, mode = 'calendar') {
+  if (!weekly?.resetAt || now >= weekly.resetAt || now < weekly.resetAt - WEEK) return undefined;
+  const segments = cycleSegments(weekly.resetAt, mode);
+  const index = segments.findIndex((segment) => now < segment.end);
+  const day = index + 1;
   const spent = 100 - weekly.remaining;
-  const allowance = day * DAILY_SHARE;
+  const allowance = (segments[index].end - (weekly.resetAt - WEEK)) / WEEK * 100;
   const available = Math.max(0, Math.min(weekly.remaining, allowance - spent));
-  // Ignore floating-point differences at an exact budget boundary.
   const pace = allowance - spent <= 1e-9 ? 'slow' :
-    day >= 6 && available + 1e-9 >= 2 * DAILY_SHARE ? 'reserve' : 'normal';
-  return { day, spent, allowance, available, pace, endsAt: weekly.resetAt - (7 - day) * DAY };
+    segments.length - day <= 1 && available + 1e-9 >= 2 * DAILY_SHARE ? 'reserve' : 'normal';
+  return { day, days: segments.length, spent, allowance, available, pace, endsAt: segments[index].end, mode };
 }
 
 function planBars(group) {
   if (!group.weekly) return undefined;
+  const segments = group.weekly.resetAt && group.dayBoundary ? cycleSegments(group.weekly.resetAt, group.dayBoundary) :
+    Array.from({ length: 7 }, () => ({ height: 1, offset: 0, end: 0, start: 0 }));
   const spent = 100 - group.weekly.remaining;
-  return Array.from({ length: 7 }, (_, index) => {
-    const day = index + 1;
-    const fraction = Math.max(0, Math.min(1, (day * DAILY_SHARE - spent) / DAILY_SHARE));
-    return { day, fraction, current: day === group.budget?.day };
+  let cumulative = 0;
+  return segments.map((segment, index) => {
+    const share = group.dayBoundary && group.weekly.resetAt ? (segment.end - segment.start) / WEEK * 100 : DAILY_SHARE;
+    cumulative += share;
+    return { day: index + 1, fraction: Math.max(0, Math.min(1, (cumulative - spent <= 1e-9 ? 0 : cumulative - spent) / share)),
+      height: segment.height, offset: segment.offset, current: index + 1 === group.budget?.day };
   });
 }
 
@@ -44,7 +68,7 @@ function isFresh(snapshot, now) {
   return age >= 0 && age < MAX_SNAPSHOT_AGE;
 }
 
-function visibleGroups(source, now) {
+function visibleGroups(source, now, mode = 'calendar') {
   const { snapshot, manual, error } = source;
   const live = !error && isFresh(snapshot, now);
   const groups = Array.from(snapshot?.groups ?? [], (group) => ({
@@ -67,7 +91,7 @@ function visibleGroups(source, now) {
     const weekly = visibleWindow(group.weekly, now);
     const fiveHour = visibleWindow(group.fiveHour, now);
     const canBudget = group.freshness === 'live' || group.freshness === 'manual';
-    return { ...group, weekly, fiveHour, budget: canBudget ? dailyBudget(weekly, now) : undefined };
+    return { ...group, weekly, fiveHour, dayBoundary: mode, budget: canBudget ? dailyBudget(weekly, now, mode) : undefined };
   });
 }
 
@@ -76,7 +100,7 @@ function notificationKey(provider, group) {
   if (!budget || (freshness !== 'live' && freshness !== 'manual') || budget.pace === 'normal') return undefined;
 
   return JSON.stringify([provider, group.id, weekly.resetAt, budget.pace,
-    budget.pace === 'slow' ? budget.day : null]);
+    budget.pace === 'slow' ? [budget.mode, budget.endsAt] : null]);
 }
 
-module.exports = { DAY, HOUR, WEEK, DAILY_SHARE, quotaWindow, dailyBudget, planBars, isFresh, visibleGroups, notificationKey };
+module.exports = { DAY, HOUR, WEEK, DAILY_SHARE, quotaWindow, cycleSegments, dailyBudget, planBars, isFresh, visibleGroups, notificationKey };

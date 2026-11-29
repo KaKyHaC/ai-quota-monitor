@@ -27,7 +27,7 @@ function detailRows(id, group, now) {
     row(`${id}/week`, t('quota.week'), { description: windowDetails(group.weekly, now) })
   ];
   rows.push(row(`${id}/daily`, t('budget.label'), {
-    description: budget ? t('budget.dailyProgress', percent(budget.available), budget.day) : t('budget.unavailable'),
+    description: budget ? t('budget.dailyProgress', percent(budget.available), budget.day, budget.days) : t('budget.unavailable'),
     tooltip: budget ? t('budget.availableUntil', dateTime.format(budget.endsAt)) + '\n' +
       t('budget.spentPlanned', percent(budget.spent), percent(budget.allowance)) :
       t('budget.requiresFreshReset')
@@ -41,8 +41,8 @@ function detailRows(id, group, now) {
   return rows;
 }
 
-function providerRows(provider, source, now) {
-  const groups = visibleGroups(source, now);
+function providerRows(provider, source, now, mode) {
+  const groups = visibleGroups(source, now, mode);
   const primary = chooseGroup(provider, groups);
   const children = groups.map((group) => {
     const id = `${provider}/${group.id}`;
@@ -64,7 +64,7 @@ function setStatus(item, provider, source, group, now) {
 
   const weekDetails = t('quota.weekDetails', windowDetails(group?.weekly, now));
   const dailyDetails = group?.budget ?
-    t('budget.statusDetails', group.budget.day, percent(group.budget.available), dateTime.format(group.budget.endsAt)) :
+    t('budget.statusDetails', group.budget.day, percent(group.budget.available), dateTime.format(group.budget.endsAt), group.budget.days) :
     t('budget.statusUnavailable');
   const fiveDetails = t('quota.fiveHoursDetails', windowDetails(group?.fiveHour, now));
   const freshness = group && `${FRESHNESS[group.freshness]} · ${t('time.dateAndAge', dateTime.format(group.observedAt), age(now - group.observedAt))}`;
@@ -82,7 +82,7 @@ function setStatus(item, provider, source, group, now) {
   ].filter(Boolean).join('\n');
 }
 
-function createView(context, readSources) {
+function createView(context, readSources, readMode = () => 'calendar') {
   const changes = new vscode.EventEmitter();
   const summaryId = 'aiQuotaMonitor.summary';
   const chartId = 'aiQuotaMonitor.chart';
@@ -107,7 +107,7 @@ function createView(context, readSources) {
     if (!chartView) return;
     const webview = chartView.webview;
     const groups = Object.entries(sources).flatMap(([provider, source]) => {
-      const visible = source.available === false ? [] : visibleGroups(source, now);
+      const visible = source.available === false ? [] : visibleGroups(source, now, readMode());
       const primary = chooseGroup(provider, visible);
       return visible.map((group) => [provider, group, selected(provider, group, primary)]);
     });
@@ -136,7 +136,7 @@ function createView(context, readSources) {
         const sources = readSources();
         if (message?.type !== 'setStatusVisibility' || typeof message.visible !== 'boolean' ||
             !Object.hasOwn(sources, message.provider) ||
-            !visibleGroups(sources[message.provider], Date.now()).some((group) => group.id === message.groupId)) return;
+            !visibleGroups(sources[message.provider], Date.now(), readMode()).some((group) => group.id === message.groupId)) return;
         const key = groupKey(message.provider, message.groupId);
         visibility = { ...visibility, [key]: message.visible };
         const snapshot = visibility;
@@ -158,7 +158,7 @@ function createView(context, readSources) {
       getChildren(item) {
         if (item) return item.children ?? [];
         const now = Date.now();
-        return Object.entries(readSources()).filter(([, source]) => source.available !== false).map(([provider, source]) => providerRows(provider, source, now));
+        return Object.entries(readSources()).filter(([, source]) => source.available !== false).map(([provider, source]) => providerRows(provider, source, now, readMode()));
       },
       getTreeItem(row) {
         const collapsible = row.children ? row.expanded ? vscode.TreeItemCollapsibleState.Expanded :
@@ -185,7 +185,7 @@ function createView(context, readSources) {
     const sources = readSources();
     const active = new Set();
     for (const [provider, source] of Object.entries(sources)) {
-      const groups = source.available === false ? [] : visibleGroups(source, now);
+      const groups = source.available === false ? [] : visibleGroups(source, now, readMode());
       const primary = chooseGroup(provider, groups);
       for (const group of groups) {
         if (!selected(provider, group, primary)) continue;

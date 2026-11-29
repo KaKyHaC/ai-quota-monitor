@@ -12,5 +12,8 @@
   "config.language": "Язык интерфейса AI Quotas. Для применения перезагрузите окно; названия команд и настроек определяются языком IDE.",
   "config.language.auto": "Автоматически (язык IDE)",
   "config.language.ru": "Русский",
-  "config.language.en": "English"
+  "config.language.en": "English",
+  "config.dayBoundary": "Границы дня для столбцов и дневного бюджета.",
+  "config.dayBoundary.calendar": "Календарные сутки (местное время)",
+  "config.dayBoundary.quotaCycle": "Дни цикла квоты (24 часа)"
 }

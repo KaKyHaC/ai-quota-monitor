@@ -84,7 +84,8 @@ function activate(context) {
     if (source.snapshot) source.error = t('source.savedWaiting');
   }
   const providers = createProviders(vscode, context.extensionPath);
-  const view = createView(context, () => sources);
+  const readMode = () => vscode.workspace.getConfiguration('aiQuotaMonitor').get('dayBoundary', 'calendar');
+  const view = createView(context, () => sources, readMode);
   let lastPoll = -Infinity;
   let inFlight;
   let repoll = false;
@@ -102,7 +103,7 @@ function activate(context) {
       const messages = [];
       for (const [provider, source] of Object.entries(sources)) {
         if (source.available === false) continue;
-        for (const group of visibleGroups(source, now)) {
+        for (const group of visibleGroups(source, now, readMode())) {
           const key = notificationKey(provider, group);
           if (!key || shown[key]) continue;
           shown[key] = now;

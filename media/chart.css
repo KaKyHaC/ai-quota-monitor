@@ -92,7 +92,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .five-reset { margin-top: 4px; text-align: center; }
 .bars {
   display: grid;
-  grid-template-columns: repeat(7, 11px);
+  grid-template-columns: repeat(var(--day-count, 7), 11px);
   gap: 3px;
   margin: 0;
   padding: 0;

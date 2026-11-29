@@ -479,6 +479,20 @@
           "default": "auto",
           "scope": "application",
           "description": "%config.language%"
+        },
+        "aiQuotaMonitor.dayBoundary": {
+          "type": "string",
+          "enum": [
+            "calendar",
+            "quotaCycle"
+          ],
+          "enumItemLabels": [
+            "%config.dayBoundary.calendar%",
+            "%config.dayBoundary.quotaCycle%"
+          ],
+          "default": "calendar",
+          "scope": "application",
+          "description": "%config.dayBoundary%"
         }
       }
     }

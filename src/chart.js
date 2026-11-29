@@ -68,13 +68,13 @@ function dayPlan(group) {
     const value = bar.fraction * 100;
     const valueText = t('cycle.barFraction', percent(value));
     return `<li class="column${bar.current ? ' current' : ''}" title="${label} · ${valueText}">
-      <div class="bar-track tone-${bar.current ? 'day' : 'week'}"
+      <div class="bar-track tone-${bar.current ? 'day' : 'week'}" style="height:${bar.height * 36}px; margin-bottom:${(1 - bar.offset - bar.height) * 36}px"
         ${progressAttributes(value, label, valueText)}><div class="bar-fill" style="height:${value}%"></div></div>
       <span aria-hidden="true">${bar.day}</span>
     </li>`;
   });
-  return `<div class="day-plan"${budget ? ` title="${escape(t('cycle.dayUntil', budget.day, dateTime.format(budget.endsAt)))}"` : ''}>
-    ${bars ? `<ol class="bars" aria-label="${t('cycle.days')}">${days.join('')}</ol>` : `<p class="unavailable">${t('cycle.planUnavailable')}</p>`}
+  return `<div class="day-plan"${budget ? ` title="${escape(t('cycle.dayUntil', budget.day, dateTime.format(budget.endsAt), budget.days ?? 7))}"` : ''}>
+    ${bars ? `<ol class="bars" style="--day-count:${bars.length}" aria-label="${t('cycle.days')}">${days.join('')}</ol>` : `<p class="unavailable">${t('cycle.planUnavailable')}</p>`}
 
   </div>`;
 }
@@ -112,7 +112,7 @@ function chartCard(provider, group, selected, now, brandIcons) {
       ${weekTrack}
       <div class="week-meta">
         <span class="reset">${resetText(group.weekly, now)}</span>
-        ${group.budget ? `<span class="day-meta" title="${escape(t('cycle.endsAt', dateTime.format(group.budget.endsAt)))}">${noWrap(t('cycle.dayFraction', group.budget.day))} ${noWrap(t('cycle.until', clock.format(group.budget.endsAt)))}</span>` : ''}
+        ${group.budget ? `<span class="day-meta" title="${escape(t('cycle.endsAt', dateTime.format(group.budget.endsAt)))}">${noWrap(t('cycle.dayFraction', group.budget.day, group.budget.days ?? 7))} ${noWrap(t('cycle.until', clock.format(group.budget.endsAt)))}</span>` : ''}
       </div>
     </div>
     <div class="chart"><div class="daily-column">${dayPlan(group)}
