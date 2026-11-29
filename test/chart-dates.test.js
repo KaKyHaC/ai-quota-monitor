@@ -18,7 +18,7 @@ for (const mode of ['calendar', 'quotaCycle']) {
     const start = new Date(2025, 11, 29, 18).getTime();
     const now = start + DAY;
     const html = render(mode, start + 7 * DAY, now);
-    const weekday = locale === 'ru' ? 'Пн' : 'Mo';
+    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(start);
     const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' });
     assert.ok(html.includes(`class="bar-weekday" aria-hidden="true">${weekday}</span>`));
     assert.match(html, /aria-hidden="true">29<\/span>/);

@@ -12,10 +12,7 @@ function escape(value) {
 }
 
 const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
-const weekdays = {
-  en: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
-  ru: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
-};
+const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
 const dayOfMonth = new Intl.DateTimeFormat(locale, { day: '2-digit' });
 
 function smoothTone(value) {
@@ -75,7 +72,7 @@ function dayPlan(group) {
     const value = bar.fraction * 100;
     const valueText = t('cycle.barFraction', percent(value));
     return `<li class="column${bar.current ? ' current' : ''}" title="${escape(`${label} · ${valueText}`)}">
-      <span class="bar-weekday" aria-hidden="true">${bar.start === undefined ? '' : weekdays[locale][new Date(bar.start).getDay()]}</span>
+      <span class="bar-weekday" aria-hidden="true">${bar.start === undefined ? '' : escape(weekday.format(bar.start))}</span>
       <div class="bar-track tone-${bar.current ? 'day' : 'week'}" style="height:${bar.height * 36}px; margin-bottom:${(1 - bar.offset - bar.height) * 36}px"
         ${progressAttributes(value, escape(label), escape(valueText))}><div class="bar-fill" style="height:${value}%"></div></div>
       <span aria-hidden="true">${bar.start === undefined ? bar.day : escape(dayOfMonth.format(bar.start))}</span>

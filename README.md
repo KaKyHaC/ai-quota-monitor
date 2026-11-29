@@ -6,7 +6,7 @@ Track Codex and Antigravity quotas, reset countdowns, and a daily usage budget w
 
 Unused daily allowance carries forward, so you can see when there is room to use more and when to slow down. The daily budget is a planning estimate; your provider’s actual rate limits still apply.
 
-Built for Antigravity IDE. The interface is available in English and Russian, with an independent language selector.
+Built for Antigravity IDE. The interface is available in all 15 VS Code display locales, with an independent language selector.
 
 ## At a glance
 
@@ -70,7 +70,7 @@ Open the extension's settings to configure:
 | --- | --- |
 | **Codex Mode** / **Google Mode** | `auto` detects the CLI and hides missing sources; `on` also shows errors when the CLI is missing; `off` disables the source. Google Mode controls Antigravity. |
 | **Codex Path** / **Agy Path** | Override CLI discovery with an absolute executable path. |
-| **Language** | Choose automatic, Russian, or English. Reload the window to apply. Automatic follows the IDE language, falling back to English. |
+| **Language** | Choose automatic or a supported language. Reload the window to apply. Automatic follows the IDE language, falling back to English. |
 | **Day Boundary** | Choose local calendar days (default) or 24-hour quota-cycle days. |
 | **Notifications** | Enable or disable daily budget and end-of-cycle reserve notifications. |
 
@@ -116,7 +116,7 @@ The status icon font is included in the repository. To rebuild it after changing
 python3 scripts/build-icons.py
 ```
 
-Runtime translations use keys in `src/locales/en.json` and `src/locales/ru.json`. To add a language, create a catalog with the same keys and placeholders, register it in `src/i18n.js`, and add `package.nls.<language>.json` for extension metadata. Tests check catalog keys and placeholders.
+Runtime translations use keys in `src/locales/en.json`. To add a language, create a catalog with the same keys and placeholders, register it in `src/i18n.js` and the language setting, and add `package.nls.<language>.json` for extension metadata. Tests check catalog keys and placeholders.
 
 ## Migrating from the local preview
 

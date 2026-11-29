@@ -50,343 +50,343 @@
     },
     "icons": {
       "ai-quota-codex": {
-        "description": "Codex terminal",
+        "description": "%icon.codex%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E000"
         }
       },
       "ai-quota-gemini": {
-        "description": "Gemini sparkle",
+        "description": "%icon.gemini%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E001"
         }
       },
       "ai-quota-bar-elapsed": {
-        "description": "Elapsed day",
+        "description": "%icon.bar-elapsed%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E002"
         }
       },
       "ai-quota-bar-missing": {
-        "description": "Unavailable day",
+        "description": "%icon.bar-missing%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E003"
         }
       },
       "ai-quota-bar-0": {
-        "description": "Day progress, step 0 of 8",
+        "description": "%icon.bar-0%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E004"
         }
       },
       "ai-quota-bar-1": {
-        "description": "Day progress, step 1 of 8",
+        "description": "%icon.bar-1%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E005"
         }
       },
       "ai-quota-bar-2": {
-        "description": "Day progress, step 2 of 8",
+        "description": "%icon.bar-2%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E006"
         }
       },
       "ai-quota-bar-3": {
-        "description": "Day progress, step 3 of 8",
+        "description": "%icon.bar-3%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E007"
         }
       },
       "ai-quota-bar-4": {
-        "description": "Day progress, step 4 of 8",
+        "description": "%icon.bar-4%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E008"
         }
       },
       "ai-quota-bar-5": {
-        "description": "Day progress, step 5 of 8",
+        "description": "%icon.bar-5%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E009"
         }
       },
       "ai-quota-bar-6": {
-        "description": "Day progress, step 6 of 8",
+        "description": "%icon.bar-6%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E00A"
         }
       },
       "ai-quota-bar-7": {
-        "description": "Day progress, step 7 of 8",
+        "description": "%icon.bar-7%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E00B"
         }
       },
       "ai-quota-bar-8": {
-        "description": "Day progress, step 8 of 8",
+        "description": "%icon.bar-8%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E00C"
         }
       },
       "ai-quota-bar-current-0": {
-        "description": "Current day progress, step 0 of 8",
+        "description": "%icon.bar-current-0%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E00D"
         }
       },
       "ai-quota-bar-current-1": {
-        "description": "Current day progress, step 1 of 8",
+        "description": "%icon.bar-current-1%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E00E"
         }
       },
       "ai-quota-bar-current-2": {
-        "description": "Current day progress, step 2 of 8",
+        "description": "%icon.bar-current-2%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E00F"
         }
       },
       "ai-quota-bar-current-3": {
-        "description": "Current day progress, step 3 of 8",
+        "description": "%icon.bar-current-3%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E010"
         }
       },
       "ai-quota-bar-current-4": {
-        "description": "Current day progress, step 4 of 8",
+        "description": "%icon.bar-current-4%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E011"
         }
       },
       "ai-quota-bar-current-5": {
-        "description": "Current day progress, step 5 of 8",
+        "description": "%icon.bar-current-5%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E012"
         }
       },
       "ai-quota-bar-current-6": {
-        "description": "Current day progress, step 6 of 8",
+        "description": "%icon.bar-current-6%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E013"
         }
       },
       "ai-quota-bar-current-7": {
-        "description": "Current day progress, step 7 of 8",
+        "description": "%icon.bar-current-7%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E014"
         }
       },
       "ai-quota-bar-current-8": {
-        "description": "Current day progress, step 8 of 8",
+        "description": "%icon.bar-current-8%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E015"
         }
       },
       "ai-quota-ring-0": {
-        "description": "Five-hour quota, 0% ring",
+        "description": "%icon.ring-0%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E016"
         }
       },
       "ai-quota-ring-1": {
-        "description": "Five-hour quota, 5% ring",
+        "description": "%icon.ring-1%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E017"
         }
       },
       "ai-quota-ring-2": {
-        "description": "Five-hour quota, 10% ring",
+        "description": "%icon.ring-2%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E018"
         }
       },
       "ai-quota-ring-3": {
-        "description": "Five-hour quota, 15% ring",
+        "description": "%icon.ring-3%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E019"
         }
       },
       "ai-quota-ring-4": {
-        "description": "Five-hour quota, 20% ring",
+        "description": "%icon.ring-4%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E01A"
         }
       },
       "ai-quota-ring-5": {
-        "description": "Five-hour quota, 25% ring",
+        "description": "%icon.ring-5%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E01B"
         }
       },
       "ai-quota-ring-6": {
-        "description": "Five-hour quota, 30% ring",
+        "description": "%icon.ring-6%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E01C"
         }
       },
       "ai-quota-ring-7": {
-        "description": "Five-hour quota, 35% ring",
+        "description": "%icon.ring-7%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E01D"
         }
       },
       "ai-quota-ring-8": {
-        "description": "Five-hour quota, 40% ring",
+        "description": "%icon.ring-8%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E01E"
         }
       },
       "ai-quota-ring-9": {
-        "description": "Five-hour quota, 45% ring",
+        "description": "%icon.ring-9%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E01F"
         }
       },
       "ai-quota-ring-10": {
-        "description": "Five-hour quota, 50% ring",
+        "description": "%icon.ring-10%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E020"
         }
       },
       "ai-quota-ring-11": {
-        "description": "Five-hour quota, 55% ring",
+        "description": "%icon.ring-11%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E021"
         }
       },
       "ai-quota-ring-12": {
-        "description": "Five-hour quota, 60% ring",
+        "description": "%icon.ring-12%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E022"
         }
       },
       "ai-quota-ring-13": {
-        "description": "Five-hour quota, 65% ring",
+        "description": "%icon.ring-13%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E023"
         }
       },
       "ai-quota-ring-14": {
-        "description": "Five-hour quota, 70% ring",
+        "description": "%icon.ring-14%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E024"
         }
       },
       "ai-quota-ring-15": {
-        "description": "Five-hour quota, 75% ring",
+        "description": "%icon.ring-15%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E025"
         }
       },
       "ai-quota-ring-16": {
-        "description": "Five-hour quota, 80% ring",
+        "description": "%icon.ring-16%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E026"
         }
       },
       "ai-quota-ring-17": {
-        "description": "Five-hour quota, 85% ring",
+        "description": "%icon.ring-17%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E027"
         }
       },
       "ai-quota-ring-18": {
-        "description": "Five-hour quota, 90% ring",
+        "description": "%icon.ring-18%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E028"
         }
       },
       "ai-quota-ring-19": {
-        "description": "Five-hour quota, 95% ring",
+        "description": "%icon.ring-19%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E029"
         }
       },
       "ai-quota-ring-20": {
-        "description": "Five-hour quota, 100% ring",
+        "description": "%icon.ring-20%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E02A"
         }
       },
       "ai-quota-ring-missing": {
-        "description": "Unavailable five-hour quota",
+        "description": "%icon.ring-missing%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E02B"
         }
       },
       "ai-quota-shared-models": {
-        "description": "Shared model group",
+        "description": "%icon.shared-models%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E02C"
         }
       },
       "ai-quota-brand-codex": {
-        "description": "Codex brand icon",
+        "description": "%icon.brand-codex%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E02D"
         }
       },
       "ai-quota-brand-gemini": {
-        "description": "Gemini brand icon",
+        "description": "%icon.brand-gemini%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E02E"
         }
       },
       "ai-quota-brand-claude": {
-        "description": "Claude brand icon",
+        "description": "%icon.brand-claude%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E02F"
         }
       },
       "ai-quota-brand-openai": {
-        "description": "Openai brand icon",
+        "description": "%icon.brand-openai%",
         "default": {
           "fontPath": "./media/quota-icons.woff",
           "fontCharacter": "\\E030"
@@ -469,12 +469,38 @@
           "enum": [
             "auto",
             "ru",
-            "en"
+            "en",
+            "cs",
+            "fr",
+            "hu",
+            "de",
+            "es",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "tr",
+            "pt-br",
+            "zh-cn",
+            "zh-tw"
           ],
           "enumItemLabels": [
             "%config.language.auto%",
             "%config.language.ru%",
-            "%config.language.en%"
+            "%config.language.en%",
+            "Čeština",
+            "Français",
+            "Magyar",
+            "Deutsch",
+            "Español",
+            "Italiano",
+            "日本語",
+            "한국어",
+            "Polski",
+            "Türkçe",
+            "Português (Brasil)",
+            "简体中文",
+            "繁體中文"
           ],
           "default": "auto",
           "scope": "application",

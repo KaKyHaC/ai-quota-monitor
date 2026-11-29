@@ -41,8 +41,7 @@ test('translation catalog covers complete messages with matching placeholders', 
   const fs = require('node:fs');
   const path = require('node:path');
   const catalog = require('../src/locales/en.json');
-  const russian = require('../src/locales/ru.json');
-  assert.deepEqual(Object.keys(russian).sort(), Object.keys(catalog).sort());
+  const locales = fs.readdirSync(path.join(__dirname, '..', 'src', 'locales')).filter(file => file.endsWith('.json'));
   const src = path.join(__dirname, '..', 'src');
   for (const file of ['extension.js', 'providers.js', 'presentation.js', 'view.js', 'chart.js']) {
     const contents = fs.readFileSync(path.join(src, file), 'utf8');
@@ -50,10 +49,65 @@ test('translation catalog covers complete messages with matching placeholders', 
       assert.ok(Object.hasOwn(catalog, message), `Missing translation in ${file}: ${message}`);
     }
   }
-  for (const [key, translated] of Object.entries(catalog)) {
-    const message = russian[key];
-    const placeholders = text => [...text.matchAll(/\{\d+\}/g)].map(match => match[0]).sort();
-    assert.deepEqual(placeholders(translated), placeholders(message), key);
+  for (const file of locales) {
+    const messages = require(path.join(__dirname, '..', 'src', 'locales', file));
+    assert.deepEqual(Object.keys(messages).sort(), Object.keys(catalog).sort(), file);
+    for (const [key, translated] of Object.entries(catalog)) {
+      const message = messages[key];
+      const placeholders = text => [...text.matchAll(/\{\d+\}/g)].map(match => match[0]).sort();
+      assert.deepEqual(placeholders(translated), placeholders(message), `${file}: ${key}`);
+    }
+  }
+});
+
+test('every selectable language has matching runtime and manifest translations', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const packageJson = require('../package.json');
+  const setting = packageJson.contributes.configuration.properties['aiQuotaMonitor.language'];
+  const base = require('../package.nls.json');
+  const checkReferences = value => {
+    if (typeof value === 'string') {
+      const key = /^%([^%]+)%$/.exec(value)?.[1];
+      if (key) assert.ok(Object.hasOwn(base, key), `Missing manifest translation: ${key}`);
+    } else if (value && typeof value === 'object') {
+      Object.values(value).forEach(checkReferences);
+    }
+  };
+  checkReferences(packageJson.contributes);
+  assert.equal(setting.enum.length, setting.enumItemLabels.length);
+  assert.deepEqual([...setting.enum].sort(), ['auto', 'en', 'ru', 'cs', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'pl', 'pt-br', 'tr', 'zh-cn', 'zh-tw'].sort());
+  for (const language of setting.enum.filter(value => value !== 'auto')) {
+    assert.ok(fs.existsSync(path.join(root, 'src', 'locales', `${language}.json`)), language);
+    if (language !== 'en') {
+      const manifest = require(path.join(root, `package.nls.${language}.json`));
+      assert.deepEqual(Object.keys(manifest).sort(), Object.keys(base).sort(), language);
+      for (const [key, value] of Object.entries(manifest)) assert.ok(typeof value === 'string' && value.trim(), `${language}: ${key}`);
+    }
+    const program = `
+      const assert = require('node:assert/strict');
+      const Module = require('node:module');
+      const load = Module._load;
+      let selected = 'auto';
+      const vscode = { env: { language: ${JSON.stringify(language)} }, workspace: { getConfiguration: () => ({ get: () => selected }) } };
+      Module._load = function(id, ...args) { return id === 'vscode' ? vscode : load.call(this, id, ...args); };
+      const { locale, t } = require('./src/i18n');
+      assert.equal(locale, ${JSON.stringify(language)});
+      const { chartHtml } = require('./src/chart');
+      const { dailyBudget } = require('./src/quota');
+      const now = Date.now();
+      const weekly = { remaining: 80, resetAt: now + 7 * 86400000 };
+      const group = { id: 'x', name: 'Codex', freshness: 'live', observedAt: now, weekly, dayBoundary: 'calendar', budget: dailyBudget(weekly, now, 'calendar') };
+      const html = chartHtml([['codex', group, true]], { stylesheet: 'style', cspSource: 'test', now });
+      assert.ok(html.includes(t('quota.weeklyRemaining')), ${JSON.stringify(language)});
+      assert.ok(html.includes(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(now)), ${JSON.stringify(language)});
+      selected = ${JSON.stringify(language)};
+      vscode.env.language = 'xx';
+      delete require.cache[require.resolve('./src/i18n')];
+      assert.equal(require('./src/i18n').locale, selected);
+    `;
+    execFileSync(process.execPath, ['-e', program], { cwd: root });
   }
 });
 
@@ -74,7 +128,10 @@ test('translation interpolates without translating or interpreting inserted valu
 
 test('regional locales select their catalog and unsupported languages fall back to English', () => {
   for (const [language, expectedLocale, expectedText] of [
-    ['ru-RU', 'ru', 'Неделя'], ['en-US', 'en', 'Week'], ['fr-FR', 'en', 'Week']
+    ['ru-RU', 'ru', 'Неделя'], ['en-US', 'en', 'Week'], ['fr-FR', 'fr', 'Semaine'], ['de-DE', 'de', 'Woche'],
+    ['pt-BR', 'pt-br', 'Semana'], ['pt-PT', 'en', 'Week'],
+    ['zh-CN', 'zh-cn', '每周'], ['zh-Hans-CN', 'zh-cn', '每周'], ['zh-TW', 'zh-tw', '每週'], ['zh-Hant-HK', 'zh-tw', '每週'],
+    ['xx-XX', 'en', 'Week']
   ]) {
     const program = `
       const assert = require('node:assert/strict');
