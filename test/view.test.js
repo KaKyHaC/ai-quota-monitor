@@ -7,6 +7,7 @@ const Module = require('node:module');
 test('per-group status selections persist and restore independently', async () => {
   const original = Module._load;
   let provider;
+  const commands = [];
   const items = [];
   const vscode = {
     EventEmitter: class { event() {} fire() {} dispose() {} },
@@ -20,6 +21,7 @@ test('per-group status selections persist and restore independently', async () =
     TreeItemCollapsibleState: { None: 0, Expanded: 1, Collapsed: 2 },
     StatusBarAlignment: { Left: 1 },
     Uri: { joinPath: (...parts) => parts.join('/') },
+    commands: { executeCommand: command => { commands.push(command); } },
     window: {
       registerWebviewViewProvider(id, value) { provider = value; return { dispose() {} }; },
       createTreeView() { return { dispose() {} }; },
@@ -61,6 +63,9 @@ test('per-group status selections persist and restore independently', async () =
   const webview = { cspSource: 'https://example.test', asWebviewUri: uri => uri,
     onDidReceiveMessage(callback) { receive = callback; } };
   provider.resolveWebviewView({ webview, onDidDispose() {} });
+  assert.match(webview.html, /<button type="button" class="freshness[^\"]*" data-action="refresh"/);
+  receive({ type: 'refresh' });
+  assert.deepEqual(commands, ['aiQuotaMonitor.refresh']);
   assert.match(webview.html, /brands\/gemini\.svg/);
   assert.match(webview.html, /brands\/claude\.svg/);
   assert.match(webview.html, /brands\/openai\.svg/);

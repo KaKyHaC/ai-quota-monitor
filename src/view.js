@@ -175,6 +175,10 @@ function createView(context, readSources, readMode = () => 'calendar') {
       lastChartHtml = undefined;
       view.webview.options = { enableScripts: true, localResourceRoots: [media] };
       view.webview.onDidReceiveMessage((message) => {
+        if (message?.type === 'refresh') {
+          void vscode.commands.executeCommand('aiQuotaMonitor.refresh');
+          return;
+        }
         const sources = readSources();
         if (message?.type !== 'setStatusVisibility' || typeof message.visible !== 'boolean' ||
             !Object.hasOwn(sources, message.provider) ||

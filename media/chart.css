@@ -138,7 +138,9 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .reset { margin: 6px 0 0; font-size: 11px; line-height: 1.45; }
 .freshness, .unavailable { margin: 0; font-size: 11px; line-height: 1.45; }
 .card-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: -8px 0 -8px; padding-top: 6px; border-top: 1px solid var(--border); }
-.freshness { flex: 0 1 auto; margin-left: auto; white-space: nowrap; }
+.freshness { flex: 0 1 auto; margin-left: auto; padding: 0; border: 0; background: none; font-family: inherit; white-space: nowrap; cursor: pointer; }
+.freshness:hover { color: var(--vscode-foreground); }
+.freshness:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 3px; }
 .refresh-icon { font-size: 15px; vertical-align: -1px; }
 .freshness.stale { white-space: normal; color: var(--vscode-editorWarning-foreground); }
 .status-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer; line-height: 1.6; }

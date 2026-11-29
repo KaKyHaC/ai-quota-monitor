@@ -135,7 +135,7 @@ function chartCard(provider, group, selected, now, brandIcons) {
           aria-label="${escape(t('status.showGroup', label))}">
         <span>${t('status.inBar')}</span>
       </label>
-      <p class="freshness${group.freshness.includes('stale') ? ' stale' : ''}" aria-label="${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}" title="${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}">${freshness}</p>
+      <button type="button" class="freshness${group.freshness.includes('stale') ? ' stale' : ''}" data-action="refresh" aria-label="${escape(`${t('source.refreshing')} · ${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}`)}" title="${escape(`${t('source.refreshing')} · ${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}`)}">${freshness}</button>
     </footer>
   </article>`;
 }
