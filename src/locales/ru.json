@@ -89,5 +89,11 @@
   "settings.languageReload": "Чтобы применить язык AI Quotas, перезагрузите окно.",
   "settings.reloadNow": "Перезагрузить окно",
   "view.overview": "Обзор",
-  "view.summary": "Квоты и дневной бюджет"
+  "view.summary": "Квоты и дневной бюджет",
+  "status.weekLine": "Неделя — осталось {0}",
+  "status.fiveLine": "5 часов — осталось {0}",
+  "status.dailyLine": "Сегодня доступно {0} недельного лимита",
+  "status.dayLine": "День {0} из {1} · до {2}",
+  "status.resetLine": "Сброс через {0} · {1}",
+  "status.helpShort": "Столбцы — недельный баланс; отметка — текущий день. Цвет — самый срочный лимит."
 }

@@ -55,6 +55,55 @@ function providerRows(provider, source, now, mode) {
   return row(provider, PROVIDERS[provider], { children, expanded: true });
 }
 
+function statusTooltip(label, source, group, now) {
+  const md = new vscode.MarkdownString();
+  md.supportThemeIcons = true;
+  md.supportHtml = true;
+  const text = value => md.appendText(String(value));
+  const bold = value => { md.appendMarkdown('**'); text(value); md.appendMarkdown('**'); };
+  const line = () => md.appendMarkdown('  \n');
+  const warning = value => {
+    md.appendMarkdown('<span style="color:var(--vscode-editorWarning-foreground);">');
+    text(value);
+    md.appendMarkdown('</span>');
+  };
+  bold(label);
+  if (group?.budget) {
+    line();
+    const pace = group.budget.pace;
+    md.appendMarkdown(pace === 'slow' ? '$(warning) ' : pace === 'reserve' ? '$(arrow-up) ' : '$(check) ');
+    if (pace === 'slow') warning(PACE[pace]); else text(PACE[pace]);
+  }
+  md.appendMarkdown('\n\n---\n\n');
+  const windowBlock = (window, key, labelKey) => {
+    bold(window ? t(key, percent(window.remaining)) : `${t(labelKey)} · ${t('common.noData')}`);
+    if (window) {
+      line();
+      text(window.resetAt ? t('status.resetLine', age(window.resetAt - now), dateTime.format(window.resetAt)) : t('quota.resetNotProvided'));
+    }
+    md.appendMarkdown('\n\n');
+  };
+  windowBlock(group?.weekly, 'status.weekLine', 'quota.week');
+  if (group?.budget) {
+    bold(t('status.dailyLine', percent(group.budget.available)));
+    line();
+    text(t('status.dayLine', group.budget.day, group.budget.days, dateTime.format(group.budget.endsAt)));
+  } else bold(t('budget.statusUnavailable'));
+  md.appendMarkdown('\n\n');
+  windowBlock(group?.fiveHour, 'status.fiveLine', 'quota.fiveHours');
+  md.appendMarkdown('---\n\n');
+  if (group) {
+    const freshness = `${FRESHNESS[group.freshness]} · ${t('time.dateAndAge', dateTime.format(group.observedAt), age(now - group.observedAt))}`;
+    if (group.freshness === 'stale' || group.freshness === 'manual-stale') warning(freshness);
+    else { md.appendMarkdown('*'); text(freshness); md.appendMarkdown('*'); }
+    md.appendMarkdown('\n\n');
+  }
+  if (source.error) { warning(source.error); md.appendMarkdown('\n\n'); }
+  if (!group && !source.error) { text(t('source.waitingFirst')); md.appendMarkdown('\n\n'); }
+  text(t('status.helpShort')); line(); text(t('status.openOverview'));
+  return md;
+}
+
 function setStatus(item, provider, source, group, now) {
   const label = group?.name ?? (provider === 'google' ? 'Gemini' : PROVIDERS[provider]);
   const five = group?.fiveHour?.remaining;
@@ -72,14 +121,7 @@ function setStatus(item, provider, source, group, now) {
     label: [label, weekDetails, dailyDetails, fiveDetails, freshness].filter(Boolean).join('. '),
     role: 'button'
   };
-  item.tooltip = [
-    label, weekDetails, dailyDetails, fiveDetails, freshness,
-    group?.budget && PACE[group.budget.pace], source.error,
-    !group && !source.error && t('source.waitingFirst'),
-    t('status.weeklyBarsHelp'),
-    t('status.colorHelp'),
-    t('status.openOverview')
-  ].filter(Boolean).join('\n');
+  item.tooltip = statusTooltip(label, source, group, now);
 }
 
 function createView(context, readSources, readMode = () => 'calendar') {

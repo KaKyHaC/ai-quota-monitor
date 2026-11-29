@@ -11,6 +11,11 @@ test('per-group status selections persist and restore independently', async () =
   const vscode = {
     EventEmitter: class { event() {} fire() {} dispose() {} },
     ThemeColor: class { constructor(id) { this.id = id; } },
+    MarkdownString: class {
+      constructor() { this.value = ''; }
+      appendMarkdown(value) { this.value += value; return this; }
+      appendText(value) { this.value += value.replace(/[\\`*_{}\[\]()#+.!<>$-]/g, '\\$&'); return this; }
+    },
     TreeItem: class {},
     TreeItemCollapsibleState: { None: 0, Expanded: 1, Collapsed: 2 },
     StatusBarAlignment: { Left: 1 },

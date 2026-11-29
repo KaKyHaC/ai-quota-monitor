@@ -89,5 +89,11 @@
   "settings.languageReload": "Reload the window to apply the AI Quotas language.",
   "settings.reloadNow": "Reload Window",
   "view.overview": "Overview",
-  "view.summary": "Quotas and daily budget"
+  "view.summary": "Quotas and daily budget",
+  "status.weekLine": "Week — {0} remaining",
+  "status.fiveLine": "5 hours — {0} remaining",
+  "status.dailyLine": "Today: {0} of weekly limit available",
+  "status.dayLine": "Day {0} of {1} · until {2}",
+  "status.resetLine": "Resets in {0} · {1}",
+  "status.helpShort": "Bars show weekly balance; the marker is today. Color indicates the most urgent limit."
 }
