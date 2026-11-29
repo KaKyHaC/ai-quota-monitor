@@ -86,7 +86,7 @@ function dayPlan(group) {
 
 function resetText(window, now) {
   if (!window) return t('common.noData');
-  if (!window.resetAt) return t('quota.resetUnknown');
+  if (!window.resetAt) return `<span title="${escape(t('quota.resetUnknown'))}" aria-label="${escape(t('quota.resetUnknown'))}"><span aria-hidden="true">⏱ —</span></span>`;
   const duration = age(window.resetAt - now);
   return `<span class="nowrap" title="${escape(t('quota.resetsIn', duration))}" aria-label="${escape(t('quota.resetsIn', duration))}"><span aria-hidden="true">⏱</span> ${duration.replace(/ /g, '\u00a0')}</span>`;
 }

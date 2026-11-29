@@ -77,6 +77,16 @@ test('webview preserves exact arc values and distinguishes empty, full and unava
   assert.doesNotMatch(render(undefined), /class="ring-fill"/);
 });
 
+test('unknown reset times use a compact indicator with an accessible explanation', () => {
+  const now = Date.now();
+  const html = chartHtml([['codex', { name: 'Codex', freshness: 'live', observedAt: now,
+    weekly: quotaWindow(50, null), fiveHour: quotaWindow(100, null) }]],
+  { stylesheet: '/chart.css', cspSource: 'https://example.test', now });
+  const explanation = require('../src/i18n').t('quota.resetUnknown');
+  assert.equal((html.match(/⏱ —/g) ?? []).length, 2);
+  assert.equal(html.split(`title="${explanation}" aria-label="${explanation}"`).length - 1, 2);
+});
+
 test('cards distinguish shared models and display daily allowance as a fraction of one daily share', () => {
   const observedAt = Date.UTC(2026, 10, 28);
   const group = { name: 'Claude and GPT models', freshness: 'live', observedAt,
