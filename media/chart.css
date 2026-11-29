@@ -82,8 +82,8 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 
 .chart {
   display: grid;
-  grid-template-columns: minmax(0, 200px) 76px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(76px, auto);
+  gap: 20px;
   align-items: center;
 }
 .daily-column, .day-plan, .five-window { min-width: 0; }
@@ -95,7 +95,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
   grid-template-columns: repeat(var(--day-count, 7), minmax(0, 1fr));
   gap: 2px;
   width: 100%;
-  max-width: 200px;
+  max-width: calc(var(--day-count, 7) * 28px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -146,7 +146,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .status-toggle input { margin: 0; accent-color: var(--vscode-focusBorder); }
 .status-toggle input:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 3px; }
 
-@container (max-width: 240px) {
+@container (max-width: 260px) {
   .chart { grid-template-columns: minmax(0, 1fr); }
   .five-window { justify-items: start; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 12px; }
   .five-reset { text-align: left; }
