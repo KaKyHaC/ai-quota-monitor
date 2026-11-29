@@ -46,6 +46,18 @@ test('status charts resolve icons for spent, current and unavailable values', ()
   for (const id of Object.values(PROVIDER_ICONS)) assert.ok(icons[id], id);
 });
 
+test('status bars use the full height for partial calendar days while preserving their balance', () => {
+  const bars = [
+    { fraction: 1, height: 0.2 },
+    ...Array.from({ length: 6 }, () => ({ fraction: 0, height: 1 })),
+    { fraction: 0.5, height: 0.3, current: true }
+  ];
+  const result = planIcons(bars);
+  assert.ok(result.startsWith('$(ai-quota-bar-8)'));
+  assert.ok(result.endsWith('$(ai-quota-bar-current-4)'));
+  assert.equal((result.match(/\$\(/g) ?? []).length, 8);
+});
+
 test('webview preserves exact arc values and distinguishes empty, full and unavailable circles', () => {
   const observedAt = Date.UTC(2026, 10, 28);
   const webview = { stylesheet: '/chart.css', cspSource: 'https://example.test' };

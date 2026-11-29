@@ -85,7 +85,7 @@ function icon(id) {
 function planIcons(bars) {
   if (!bars) return icon('ai-quota-bar-missing').repeat(7);
   return bars.map((bar) => {
-    const steps = Math.round(bar.fraction * (bar.height ?? 1) * 8);
+    const steps = Math.round(bar.fraction * 8);
     return icon(`ai-quota-bar-${bar.current ? 'current-' : ''}${steps}`);
   }).join('');
 }
