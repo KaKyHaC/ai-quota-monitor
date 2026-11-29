@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.5
+
+- View weekly balances, daily planning bars and five-hour quotas in a visual status bar hover card.
+- Choose between visual cards and text tooltips with the Tooltip Style setting.
+- Show localized weekdays and dates in tooltip charts, with improved text wrapping.
+- Update all README screenshots and document shared Antigravity model quotas, tooltip settings and daily budget indicators.
+
 ## 0.4.3
 
 - Refresh quotas by clicking a card’s freshness indicator.
