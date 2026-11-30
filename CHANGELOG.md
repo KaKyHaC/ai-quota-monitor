@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.7
+## 0.5.0
 
 - Make sidebar cards more compact and move the refresh and status bar controls into the card header.
 - Improve the visual hierarchy and clarify the current day and reset time in the English interface.
