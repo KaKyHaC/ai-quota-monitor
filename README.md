@@ -2,30 +2,21 @@
 
 **Know your limits. Make your AI quota last.**
 
-Track Codex and Antigravity quotas, reset countdowns, and a daily usage budget without leaving your editor. AI Quotas shows your weekly and five-hour balances in the sidebar and status bar, then turns your weekly allowance into a practical daily plan.
+Track Codex and Antigravity quotas in your editor: see what remains this week, check your five-hour limit, and plan how much to use today.
 
-Unused daily allowance carries forward, so you can see when there is room to use more and when to slow down. The daily budget is a planning estimate; your provider’s actual rate limits still apply.
+AI Quotas carries unused daily allowance forward and highlights overspending, so you can pace usage until the weekly reset. Built for Antigravity IDE, with an interface available in 15 languages.
 
-Built for Antigravity IDE, with an interface available in 15 languages and an independent language selector.
+<img src="media/screenshots/codex-quota.png" alt="Codex sidebar card showing 74% weekly quota, 61.2% daily allowance and 83% five-hour quota remaining" width="420">
 
-## At a glance
+*Weekly balance, daily planning bars and five-hour quota in one compact card. Pin a group to the status bar or refresh it from the card header.*
 
-<img src="media/screenshots/quota-cards.png" alt="Codex and Gemini quota cards showing weekly balances, daily budgets and five-hour reset countdowns" width="420">
+## What you can track
 
-*Weekly balance, daily allowance and five-hour limits in one overview.*
-
-<img src="media/screenshots/status-bar-tooltip.png" alt="Codex visual status bar tooltip with weekly balance, daily plan, five-hour quota and reset countdowns" width="420">
-
-*Check your weekly balance, daily plan and five-hour quota on hover. Click the status bar indicator to open the overview.*
-
-## Quota monitoring and daily planning
-
-- **Weekly and five-hour balances** for the quota groups your providers return.
-- **Rate-limit reset countdowns** for each available quota window; unknown reset times are clearly marked.
+- **Weekly and five-hour balances** with reset countdowns for the quota windows your providers return.
 - **A daily usage budget** that accounts for unused allowance and overspending.
-- **Compact status bar indicators** for the groups you choose, with a visual card showing quota and reset details on hover; click to open the overview.
-- **Freshness labels** that distinguish automatic, manual, and stale data; click a card’s freshness label to refresh.
-- **Notifications** when your daily budget runs out or extra daily allowance is available.
+- **Status bar indicators** for the groups you pin, with quota details on hover.
+- **Freshness indicators** for automatic, manual and stale readings.
+- **Notifications** when your daily budget runs out or extra allowance becomes available.
 
 Codex and Antigravity are detected through their local CLIs. Unavailable sources are hidden in automatic mode. You can also enter Antigravity quotas manually.
 
@@ -50,19 +41,33 @@ By default, days follow local calendar dates and change at midnight. A weekly cy
 
 ### Available today
 
+The daily budget helps you pace usage until the weekly reset. It is a planning estimate; your provider’s actual rate limits still apply.
+
 AI Quotas starts its daily plan at the provider's weekly reset. Each day adds a share of the weekly quota to the cumulative allowance, proportional to the time in that day within the cycle. Unused allowance carries forward; earlier overspending reduces what is available later.
 
 The sidebar expresses the daily budget relative to one daily share. It shows the daily amount from 0% to 100% and any extra separately: **100% daily +50%** means one and a half daily shares are available, while **0% daily −30%** means the estimated budget has been overspent by 30% of a daily share. A zero budget can occur even when the provider still reports remaining quota. The status bar tooltip shows the available amount as a single percentage.
 
+<img src="media/screenshots/gemini-quota.png" alt="Gemini card showing 24.8% weekly quota remaining but an exhausted daily budget with minus 76.4% extra" width="420">
+
+*Weekly quota can remain while today’s planned allowance is exhausted. Here, −76.4% extra indicates overspending equal to 76.4% of one daily share.*
+
 When notifications are enabled, AI Quotas reports an exhausted daily budget or positive extra once per group and alert type per budget day. Existing conditions are checked after fresh data is available, including after the IDE starts.
 
-This is a planning estimate calculated by AI Quotas. Your provider's actual limits continue to apply. The calculation needs fresh weekly data and a known weekly reset time.
+The calculation needs fresh weekly data and a known weekly reset time.
 
 ### Five-hour balance and colors
 
 The ring shows the remaining five-hour quota, when provided. Each card includes the available reset countdowns.
 
-Green indicates sufficient allowance, yellow a lower balance, and red an exhausted daily budget or a weekly/five-hour balance below 20%. The status bar uses the color of the most urgent indicator. Stale readings use neutral colors and do not produce budget notifications.
+Sidebar colors shift gradually from green through yellow and orange to red as the remaining balance falls. Status bar and tooltip colors use discrete warning levels: red indicates an exhausted daily budget or a weekly/five-hour balance below 20%. The status bar uses the color of the most urgent indicator. Stale readings use neutral colors and do not produce budget notifications.
+
+### Status bar and hover details
+
+Pin a card to keep its indicator visible while you work. Hover over the indicator to check balances, the daily plan, reset countdowns and data freshness. Click it to open the overview.
+
+<img src="media/screenshots/status-bar-tooltip.png" alt="Codex status bar indicator with a visual hover card showing weekly quota, daily allowance, five-hour quota and data freshness" width="420">
+
+*Quota details on hover. Choose a visual card or a text tooltip in settings.*
 
 ## Configure quota sources, status bar and language
 
@@ -79,7 +84,7 @@ Open the extension's settings to configure:
 
 Card selections in the status bar are remembered between sessions. Command names and settings descriptions follow the IDE's display language even when you select a different language for AI Quotas.
 
-![AI Quotas overview and extension settings](media/screenshots/overview-and-settings.png)
+<img src="media/screenshots/overview-and-settings.png" alt="AI Quotas sidebar beside settings for provider modes, CLI paths, day boundaries and interface language" width="760">
 
 *Keep quota cards beside your settings: choose provider modes, CLI paths, day boundaries and the interface language.*
 
@@ -98,6 +103,10 @@ Quota snapshots, manual entries, status bar selections, and notification history
 ## Shared Claude and GPT quota in Antigravity
 
 Antigravity may report **Claude and GPT models** as one shared quota group. AI Quotas displays that group alongside Codex and Gemini and lets you choose whether to show it in the status bar.
+
+<img src="media/screenshots/shared-model-quota.png" alt="Shared Claude and GPT models card showing one weekly quota, daily allowance and an unknown five-hour reset time" width="420">
+
+*One card for the shared quota returned by Antigravity. The ⏱ — indicator means the provider did not supply a reset time.*
 
 ## Compatibility and limitations
 
