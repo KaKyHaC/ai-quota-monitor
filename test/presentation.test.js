@@ -173,6 +173,10 @@ test('calendar cards display partial first and last days and quota-cycle cards h
   const render = (mode) => chartHtml([['codex', { name: 'Codex', freshness: 'live', observedAt: start,
     weekly, dayBoundary: mode, budget: dailyBudget(weekly, start, mode) }]], options);
   const calendar = render('calendar');
+  const { locale } = require('../src/i18n');
+  const resetTime = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(weekly.resetAt);
+  const dayMeta = calendar.match(/<span class="day-meta"[^>]*>.*?<\/span>/)?.[0];
+  assert.ok(dayMeta.includes(resetTime), 'day label shows the weekly reset time');
   assert.match(calendar, /--day-count:8/);
   assert.match(calendar, /style="height:50%; bottom:0%"/);
   assert.match(calendar, /style="height:50%; bottom:50%"/);

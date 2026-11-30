@@ -133,7 +133,7 @@ function chartCard(provider, group, selected, now, brandIcons) {
       ${weekTrack}
       <div class="week-meta">
         <span class="reset">${resetText(group.weekly, now)}</span>
-        ${group.budget ? `<span class="day-meta" title="${escape(t('cycle.endsAt', dateTime.format(group.budget.endsAt)))}">${noWrap(t('cycle.dayFraction', group.budget.day, group.budget.days ?? 7))} ${noWrap(t('cycle.until', clock.format(group.budget.endsAt)))}</span>` : ''}
+        ${group.budget ? `<span class="day-meta"${group.weekly?.resetAt ? ` title="${escape(t('quota.resetAtIn', dateTime.format(group.weekly.resetAt), age(group.weekly.resetAt - now)))}"` : ''}>${noWrap(t('cycle.dayFraction', group.budget.day, group.budget.days ?? 7))}${group.weekly?.resetAt ? ` ${noWrap(t('cycle.until', clock.format(group.weekly.resetAt)))}` : ''}</span>` : ''}
       </div>
     </div>
     <div class="chart"><div class="daily-column">${dayPlan(group)}
