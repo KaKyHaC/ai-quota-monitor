@@ -1,10 +1,13 @@
 # Changelog
 
+## 0.5.1
+
+- Refresh the README with focused screenshots of sidebar cards, overspending, status bar hover details and shared quotas.
+
 ## 0.5.0
 
 - Make sidebar cards more compact and move the refresh and status bar controls into the card header.
 - Improve the visual hierarchy and clarify the current day and reset time in the English interface.
-- Refresh the README with focused screenshots of sidebar cards, overspending, status bar hover details and shared quotas.
 
 ## 0.4.6
 
