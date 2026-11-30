@@ -118,7 +118,13 @@ function chartCard(provider, group, selected, now, brandIcons) {
     FRESHNESS[group.freshness];
   return `<article class="card" style="${toneStyle}" aria-label="${escape(label)}">
     <div class="card-header"><h3 title="${escape(label)}">${providerIcon(provider, group, brandIcons)}<span>${escape(group.name)}</span></h3>
-    </div>
+    <div class="header-actions">      <button type="button" class="freshness${group.freshness.includes('stale') ? ' stale' : ''}" data-action="refresh" aria-label="${escape(`${t('source.refreshing')} · ${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}`)}" title="${escape(`${t('source.refreshing')} · ${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}`)}">${freshness}</button>
+      <label class="status-toggle" title="${t('status.show')}">
+        <input type="checkbox" data-provider="${escape(provider)}" data-group="${escape(group.id)}" ${selected ? 'checked' : ''}
+          aria-label="${escape(t('status.showGroup', label))}">
+        <span aria-hidden="true">◆</span>
+      </label>
+</div></div>
     <div class="week">
       <div class="week-label" aria-hidden="true"><strong class="tone-week">${percent(week)}</strong>
         <span class="metric-label">${t('quota.weeklyRemaining')}</span></div>
@@ -137,14 +143,7 @@ function chartCard(provider, group, selected, now, brandIcons) {
     <div class="five-window">${CircularProgressBar(group.fiveHour?.remaining, 'five')}
       <p class="reset five-reset">${resetText(group.fiveHour, now)}</p>
     </div></div>
-    <footer class="card-footer">
-      <label class="status-toggle" title="${t('status.show')}">
-        <input type="checkbox" data-provider="${escape(provider)}" data-group="${escape(group.id)}" ${selected ? 'checked' : ''}
-          aria-label="${escape(t('status.showGroup', label))}">
-        <span>${t('status.inBar')}</span>
-      </label>
-      <button type="button" class="freshness${group.freshness.includes('stale') ? ' stale' : ''}" data-action="refresh" aria-label="${escape(`${t('source.refreshing')} · ${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}`)}" title="${escape(`${t('source.refreshing')} · ${FRESHNESS[group.freshness]} · ${dateTime.format(group.observedAt)}`)}">${freshness}</button>
-    </footer>
+
   </article>`;
 }
 

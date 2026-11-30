@@ -10,7 +10,7 @@ test('English IDE language translates the chart and preserves group names', () =
     Module._load = function(id, ...args) { return id === 'vscode' ? { env: { language: 'en' } } : load.call(this, id, ...args); };
     const { chartHtml } = require('./src/chart');
     const html = chartHtml([['codex', { id: 'x', name: 'Неделя', freshness: 'live', observedAt: Date.now(), weekly: { remaining: 80 } }, true]], { stylesheet: 'style', cspSource: 'test' });
-    if (!html.includes('Weekly remaining') || !html.includes('In status bar') || !html.includes('<span>Неделя</span>') || html.includes('Осталось на неделю')) throw new Error(html);
+    if (!html.includes('Weekly remaining') || !html.includes('Show in status bar') || !html.includes('<span>Неделя</span>') || html.includes('Осталось на неделю')) throw new Error(html);
   `;
   execFileSync(process.execPath, ['-e', program], { cwd: require('node:path').join(__dirname, '..') });
 });
@@ -32,7 +32,7 @@ test('English chart translates dynamic day and freshness text', () => {
     const html = chartHtml([['codex', { id: 'x', name: 'Codex', freshness: 'live', observedAt: now - 60000, weekly: { remaining: 80, resetAt: now + 86400000 }, budget: { available: 10, day: 7, endsAt: now + 3600000 } }, true]], { stylesheet: 'style', cspSource: 'test', now });
     const decoded = html.replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
     if (/День|назад|доступно|нет данных/i.test(decoded)) throw new Error('Untranslated chart text: ' + decoded);
-    if (!decoded.includes('Day 7/7') || !decoded.includes('ago')) throw new Error('Missing translated day or freshness');
+    if (!decoded.includes('Day 7 of 7') || !decoded.includes('ago')) throw new Error('Missing translated day or freshness');
   `;
   execFileSync(process.execPath, ['-e', program], { cwd: require('node:path').join(__dirname, '..') });
 });

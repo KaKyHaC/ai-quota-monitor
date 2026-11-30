@@ -22,7 +22,7 @@ main { display: grid; gap: 12px; }
   --track: color-mix(in srgb, currentColor 18%, transparent);
   container-type: inline-size;
   display: grid;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
   padding: 16px;
   background: color-mix(in srgb, var(--vscode-editor-background) 55%, var(--vscode-sideBar-background));
@@ -169,3 +169,13 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .vscode-high-contrast-light .week-track, .vscode-high-contrast-light .bar-track { background: transparent; outline: 1px solid var(--track); }
 .vscode-high-contrast .ring-track:not(.missing),
 .vscode-high-contrast-light .ring-track:not(.missing) { stroke-width: 1; }
+
+.card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.card-header h3 { flex: 1 1 auto; }
+.header-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.status-toggle { position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; color: var(--muted); }
+.status-toggle input { position: absolute; opacity: 0; }
+.status-toggle:has(input:checked) { color: var(--vscode-foreground); background: var(--vscode-toolbar-hoverBackground); }
+.status-toggle:has(input:focus-visible) { outline: 1px solid var(--vscode-focusBorder); }
+.ring span { font-size: 16px; }
+.daily-primary strong { font-size: 15px; }
