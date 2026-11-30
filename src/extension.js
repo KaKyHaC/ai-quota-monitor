@@ -3,9 +3,9 @@
 const vscode = require('vscode');
 const { t } = require('./i18n');
 const { quotaWindow, visibleGroups, notification, DAY } = require('./quota');
-const { percent } = require('./presentation');
+const { notificationMessage } = require('./presentation');
 const { createProviders, QuotaError, MissingExecutable } = require('./providers');
-const { createView, PROVIDERS } = require('./view');
+const { createView } = require('./view');
 
 const POLL_INTERVAL = 5 * 60 * 1000;
 const STORAGE = { codex: 'codex.snapshot.v1', google: 'google.snapshot.v1', manual: 'google.manual.v1', alerts: 'notifications.v2' };
@@ -109,10 +109,7 @@ function activate(context) {
           const alert = notification(provider, group);
           if (!alert || shown[alert.key]) continue;
           shown[alert.key] = now;
-          const label = group.name === PROVIDERS[provider] ? group.name : `${PROVIDERS[provider]} · ${group.name}`;
-          const detail = alert.type === 'extra' ? t('notification.extra', percent(alert.amount)) :
-            alert.amount >= 0.05 ? t('notification.overspent', percent(alert.amount)) : t('notification.exhausted');
-          messages.push([alert.type, `AI Quotas · ${label} · ${detail}`]);
+          messages.push([alert.type, notificationMessage(provider, group, alert)]);
         }
       }
       if (!messages.length) return;

@@ -41,6 +41,13 @@ function percent(value) {
   return value === undefined ? '—' : `${number.format(value)}%`;
 }
 
+function notificationMessage(provider, group, alert) {
+  const label = group.name === PROVIDERS[provider] ? group.name : `${PROVIDERS[provider]} · ${group.name}`;
+  const detail = alert.type === 'extra' ? t('notification.extra', percent(alert.amount)) :
+    alert.amount >= 0.05 ? t('notification.overspent', percent(alert.amount)) : t('notification.exhausted');
+  return `${label} · ${detail}`;
+}
+
 function windowDetails(window, now) {
   if (!window) return t('common.noData');
   const reset = window.resetAt ? t('quota.resetAtIn', dateTime.format(window.resetAt), age(window.resetAt - now)) :
@@ -98,6 +105,6 @@ function ringIcon(value) {
 }
 
 module.exports = {
-  PROVIDERS, PROVIDER_ICONS, PACE, FRESHNESS, number, dateTime, age, percent, windowDetails,
+  PROVIDERS, PROVIDER_ICONS, PACE, FRESHNESS, number, dateTime, age, percent, notificationMessage, windowDetails,
   isCurrent, quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon, groupIcon, statusProviderIcons
 };

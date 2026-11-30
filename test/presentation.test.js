@@ -178,3 +178,10 @@ test('calendar cards display partial first and last days and quota-cycle cards h
   assert.match(cycle, /--day-count:7/);
   assert.equal((cycle.match(/style="height:36px; margin-bottom:0px"/g) ?? []).length, 7);
 });
+
+test('notification messages are compact and identify the quota group', () => {
+  const { notificationMessage } = require('../src/presentation');
+  assert.equal(notificationMessage('codex', { name: 'Codex' }, { type: 'exhausted', amount: 0 }), 'Codex · Дневная норма исчерпана');
+  assert.equal(notificationMessage('codex', { name: 'Codex' }, { type: 'exhausted', amount: 30.5 }), 'Codex · Перерасход −30,5%');
+  assert.equal(notificationMessage('google', { name: 'Gemini Models' }, { type: 'extra', amount: 50 }), 'Antigravity · Gemini Models · Запас +50%');
+});
