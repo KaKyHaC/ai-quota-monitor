@@ -45,7 +45,7 @@ The daily budget helps you pace usage until the weekly reset. It is a planning e
 
 AI Quotas starts its daily plan at the provider's weekly reset. Each day adds a share of the weekly quota to the cumulative allowance, proportional to the time in that day within the cycle. Unused allowance carries forward; earlier overspending reduces what is available later.
 
-The sidebar expresses the daily budget relative to one daily share. It shows the daily amount from 0% to 100% and any extra separately: **100% daily +50%** means one and a half daily shares are available, while **0% daily −30%** means the estimated budget has been overspent by 30% of a daily share. A zero budget can occur even when the provider still reports remaining quota. The status bar tooltip shows the available amount as a single percentage.
+The sidebar expresses the daily budget relative to one daily share. It shows the daily amount from 0% to 100% and any extra separately: **100% daily +50%** means one and a half daily shares are available, while **0% daily −30%** means the estimated budget has been overspent by 30% of a daily share. A zero budget can occur even when the provider still reports remaining quota. The visual status bar tooltip shows the same daily and extra values.
 
 <img src="media/screenshots/gemini-quota.png" alt="Gemini card showing 24.8% weekly quota remaining but an exhausted daily budget with minus 76.4% extra" width="420">
 
@@ -59,7 +59,7 @@ The calculation needs fresh weekly data and a known weekly reset time.
 
 The ring shows the remaining five-hour quota, when provided. Each card includes the available reset countdowns.
 
-Sidebar colors shift gradually from green through yellow and orange to red as the remaining balance falls. Status bar and tooltip colors use discrete warning levels: red indicates an exhausted daily budget or a weekly/five-hour balance below 20%. The status bar uses the color of the most urgent indicator. Stale readings use neutral colors and do not produce budget notifications.
+Sidebar and visual tooltip colors shift gradually from green through yellow and orange to red as the remaining balance falls. Status bar indicators use discrete warning levels: red indicates an exhausted daily budget or a weekly/five-hour balance below 20%. The status bar uses the color of the most urgent indicator. Stale readings use neutral colors and do not produce budget notifications.
 
 ### Status bar and hover details
 
@@ -68,6 +68,10 @@ Pin a card to keep its indicator visible while you work. Hover over the indicato
 <img src="media/screenshots/status-bar-tooltip.png" alt="Codex status bar indicator with a visual hover card showing weekly quota, daily allowance, five-hour quota and data freshness" width="420">
 
 *Quota details on hover. Choose a visual card or a text tooltip in settings.*
+
+<img src="media/screenshots/gemini-tooltip.png" alt="Gemini status bar hover card showing an exhausted daily budget and negative extra alongside weekly and five-hour balances" width="420">
+
+*The Gemini hover card shows the daily deficit and a warning when it is time to reduce usage.*
 
 ## Configure quota sources, status bar and language
 
