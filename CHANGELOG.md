@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.6
+
+- Show the daily allowance and any positive or negative extra separately in compact sidebar cards, with shorter localized weekday labels.
+- Notify once per day when the daily budget is exhausted or extra allowance is available, with shorter localized messages.
+
 ## 0.4.5
 
 - View weekly balances, daily planning bars and five-hour quotas in a visual status bar hover card.

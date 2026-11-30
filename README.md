@@ -52,7 +52,9 @@ By default, days follow local calendar dates and change at midnight. A weekly cy
 
 AI Quotas starts its daily plan at the provider's weekly reset. Each day adds a share of the weekly quota to the cumulative allowance, proportional to the time in that day within the cycle. Unused allowance carries forward; earlier overspending reduces what is available later.
 
-**Available today** expresses the remaining daily budget relative to one daily share. It can exceed 100% when you have saved allowance. For example, 150% means you have one and a half daily shares available. **0% Available today** means the estimated daily budget is exhausted, even if the provider still reports remaining quota.
+The sidebar expresses the daily budget relative to one daily share. It shows the daily amount from 0% to 100% and any extra separately: **100% daily +50%** means one and a half daily shares are available, while **0% daily −30%** means the estimated budget has been overspent by 30% of a daily share. A zero budget can occur even when the provider still reports remaining quota. The status bar tooltip shows the available amount as a single percentage.
+
+When notifications are enabled, AI Quotas reports an exhausted daily budget or positive extra once per group and alert type per budget day. Existing conditions are checked after fresh data is available, including after the IDE starts.
 
 This is a planning estimate calculated by AI Quotas. Your provider's actual limits continue to apply. The calculation needs fresh weekly data and a known weekly reset time.
 
