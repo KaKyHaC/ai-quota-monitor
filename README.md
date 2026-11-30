@@ -36,9 +36,9 @@ Codex and Antigravity are detected through their local CLIs. Unavailable sources
    - **Codex:** use a Codex CLI signed in with your ChatGPT account. AI Quotas looks for the CLI bundled with the OpenAI extension, then searches `PATH`.
    - **Antigravity:** use `agy` version **1.1.11 or later**, signed in to the same Google account as your IDE. AI Quotas searches `~/.gemini/bin/agy`, then `PATH`.
 3. Open **AI Quotas** in the activity bar. If a CLI is not found, set its absolute path in the extension settings.
-4. Select **In status bar** on any card you want to keep visible while working.
+4. Click the pin in a card’s header to show or hide that group in the status bar.
 
-Quotas refresh every five minutes while the IDE window is active. Use **AI Quotas: Refresh quotas** for an immediate refresh.
+Quotas refresh every five minutes while the IDE window is active. Click the refresh indicator in a card header or use **AI Quotas: Refresh quotas** for an immediate refresh.
 
 ## Read the indicators
 
@@ -98,10 +98,6 @@ Quota snapshots, manual entries, status bar selections, and notification history
 ## Shared Claude and GPT quota in Antigravity
 
 Antigravity may report **Claude and GPT models** as one shared quota group. AI Quotas displays that group alongside Codex and Gemini and lets you choose whether to show it in the status bar.
-
-<img src="media/screenshots/shared-model-quota.png" alt="Antigravity shared Claude and GPT models quota card with weekly balance, daily plan and five-hour quota" width="420">
-
-*One card for the shared quota returned by Antigravity. The ⏱ — indicator means the provider did not supply a reset time.*
 
 ## Compatibility and limitations
 

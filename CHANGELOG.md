@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.7
+
+- Make sidebar cards more compact and move the refresh and status bar controls into the card header.
+- Improve the visual hierarchy and clarify the current day and reset time in the English interface.
+
 ## 0.4.6
 
 - Show the daily allowance and any positive or negative extra separately in compact sidebar cards, with shorter localized weekday labels.
