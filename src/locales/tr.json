@@ -63,6 +63,7 @@
   "quota.weeklyRemaining": "Haftalık kalan",
   "budget.availableToday": "Bugün kullanılabilir",
   "budget.dailyCompact": "günlük",
+  "budget.extraCompact": "ek",
   "budget.dailyWithExtra": "Günlük limit: {0}. Ek: {1}.",
   "budget.dailyOnly": "Günlük limit: {0}.",
   "quota.resetNotProvided": "Sıfırlama saati sağlanmadı",

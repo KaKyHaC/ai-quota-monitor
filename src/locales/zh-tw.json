@@ -63,6 +63,7 @@
   "quota.weeklyRemaining": "每週剩餘",
   "budget.availableToday": "今日可用",
   "budget.dailyCompact": "每日",
+  "budget.extraCompact": "額外",
   "budget.dailyWithExtra": "每日額度：{0}。額外：{1}。",
   "budget.dailyOnly": "每日額度：{0}。",
   "quota.resetNotProvided": "未提供重設時間",

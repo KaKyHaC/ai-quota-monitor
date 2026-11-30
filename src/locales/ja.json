@@ -63,6 +63,7 @@
   "quota.weeklyRemaining": "週間残量",
   "budget.availableToday": "今日利用可能",
   "budget.dailyCompact": "日",
+  "budget.extraCompact": "追加",
   "budget.dailyWithExtra": "1日の枠: {0}。追加分: {1}。",
   "budget.dailyOnly": "1日の枠: {0}。",
   "quota.resetNotProvided": "リセット時刻は提供されていません",

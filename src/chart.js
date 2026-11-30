@@ -129,9 +129,9 @@ function chartCard(provider, group, selected, now, brandIcons) {
       </div>
     </div>
     <div class="chart"><div class="daily-column">${dayPlan(group)}
-    <div class="daily-summary">
-      <div class="daily-number" title="${escape(dailyDescription)}" aria-label="${escape(dailyDescription)}"><strong class="tone-day" aria-hidden="true">${percent(dailyPart)}</strong>
-        <span class="metric-label" aria-hidden="true">${t('budget.dailyCompact')}</span>${extraText ? `<strong class="daily-extra ${fresh ? (extra < 0 ? 'negative' : 'positive') : 'neutral'}" aria-hidden="true">${extraText}</strong>` : ''}</div>
+    <div class="daily-summary" style="--day-count:${planBars(group)?.length ?? 7}">
+      <div class="daily-number" role="img" title="${escape(dailyDescription)}" aria-label="${escape(dailyDescription)}"><span class="daily-primary" aria-hidden="true"><strong class="tone-day">${percent(dailyPart)}</strong>
+        <span class="metric-label">${escape(t('budget.dailyCompact'))}</span></span>${extraText ? `<span class="daily-extra-group" aria-hidden="true"><span class="daily-separator">·</span><strong class="daily-extra ${fresh ? (extra < 0 ? 'negative' : 'positive') : 'neutral'}">${extraText}</strong><span class="metric-label extra-label">${escape(t('budget.extraCompact'))}</span></span>` : ''}</div>
       ${group.budget ? '' : `<p class="reset">${t('budget.unavailable')}</p>`}
     </div></div>
     <div class="five-window">${CircularProgressBar(group.fiveHour?.remaining, 'five')}

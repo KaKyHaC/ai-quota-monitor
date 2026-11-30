@@ -63,6 +63,7 @@
   "quota.weeklyRemaining": "Heti maradék",
   "budget.availableToday": "Ma használható",
   "budget.dailyCompact": "naponta",
+  "budget.extraCompact": "extra",
   "budget.dailyWithExtra": "Napi keret: {0}. Többlet: {1}.",
   "budget.dailyOnly": "Napi keret: {0}.",
   "quota.resetNotProvided": "A visszaállítás ideje nincs megadva",

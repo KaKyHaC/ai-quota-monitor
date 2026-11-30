@@ -63,6 +63,7 @@
   "quota.weeklyRemaining": "Zbývá v týdnu",
   "budget.availableToday": "Dnes k dispozici",
   "budget.dailyCompact": "denně",
+  "budget.extraCompact": "navíc",
   "budget.dailyWithExtra": "Denní limit: {0}. Navíc: {1}.",
   "budget.dailyOnly": "Denní limit: {0}.",
   "quota.resetNotProvided": "Čas obnovení nebyl poskytnut",

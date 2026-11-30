@@ -63,6 +63,7 @@
   "quota.weeklyRemaining": "Pozostało w tygodniu",
   "budget.availableToday": "Dostępne dzisiaj",
   "budget.dailyCompact": "dziennie",
+  "budget.extraCompact": "extra",
   "budget.dailyWithExtra": "Limit dzienny: {0}. Dodatkowo: {1}.",
   "budget.dailyOnly": "Limit dzienny: {0}.",
   "quota.resetNotProvided": "Nie podano czasu resetu",

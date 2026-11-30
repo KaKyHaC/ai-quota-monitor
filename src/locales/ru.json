@@ -63,6 +63,7 @@
   "quota.weeklyRemaining": "Осталось на неделю",
   "budget.availableToday": "Доступно сегодня",
   "budget.dailyCompact": "в день",
+  "budget.extraCompact": "запас",
   "budget.dailyWithExtra": "Дневная норма: {0}. Дополнительно: {1}.",
   "budget.dailyOnly": "Дневная норма: {0}.",
   "quota.resetNotProvided": "Время сброса не предоставлено",

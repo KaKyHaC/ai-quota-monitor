@@ -100,6 +100,9 @@ test('cards distinguish shared models and display daily allowance as a fraction 
   assert.match(html, />65,1%<\/strong>/);
   assert.match(render(DAILY_SHARE * 2), />100%<\/strong>/);
   assert.match(render(DAILY_SHARE * 2), /daily-extra positive[^>]*>\+100%/);
+  assert.match(render(DAILY_SHARE * 2), /class="daily-separator"/);
+  assert.match(render(DAILY_SHARE * 2), /class="metric-label extra-label">запас/);
+  assert.match(render(DAILY_SHARE * 2), /aria-label="Дневная норма: 100%\. Дополнительно: \+100%\./);
   assert.doesNotMatch(render(DAILY_SHARE), /daily-extra/);
   const deficit = chartHtml([['google', { ...group, budget: { ...group.budget, available: 0, allowance: 10, spent: 10 + DAILY_SHARE * 0.3 } }]], { stylesheet: '', cspSource: '' });
   assert.match(deficit, /daily-extra negative[^>]*>−30%/);
