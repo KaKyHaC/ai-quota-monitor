@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { DAY, HOUR, WEEK, quotaWindow, dailyBudget, planBars, visibleGroups, notificationKey } = require('../src/quota');
+const { DAY, HOUR, WEEK, quotaWindow, dailyBudget, planBars, visibleGroups, notification, notificationKey } = require('../src/quota');
 const { codexGroups, googleGroups, supportsGoogleUsage } = require('../src/providers');
 
 const start = Date.UTC(2026, 10, 28, 9);
@@ -58,14 +58,14 @@ test('expired quota windows, stale snapshots and manual replacement are independ
   assert.equal(visibleGroups(source, start + HOUR)[0].weekly.remaining, 80);
 });
 
-test('notification deduplication distinguishes daily warnings and weekly reserve', () => {
+test('notification deduplication distinguishes daily warnings and extra allowance', () => {
   function key(remaining, day) {
     const group = { id: 'codex', weekly: weekly(remaining), freshness: 'live',
       budget: dailyBudget(weekly(remaining), start + (day - 1) * DAY, 'quotaCycle') };
     return notificationKey('codex', group);
   }
   assert.notEqual(key(10, 1), key(10, 2));
-  assert.equal(key(50, 6), key(50, 7));
+  assert.notEqual(key(50, 6), key(50, 7));
   assert.notEqual(key(50, 6), undefined);
   assert.equal(key(100, 1), undefined);
 });
@@ -197,4 +197,22 @@ test('notification keys track day boundaries in each mode', () => {
   assert.equal(key('quotaCycle', midnight - 1), key('quotaCycle', midnight));
   assert.notEqual(key('quotaCycle', cycleStart + DAY - 1), key('quotaCycle', cycleStart + DAY));
   assert.notEqual(key('calendar', midnight), key('quotaCycle', midnight));
+});
+
+
+test('notifications distinguish exhausted and extra boundaries and freshness', () => {
+  const base = { id: 'codex', weekly: weekly(80), freshness: 'live',
+    budget: { allowance: 30, spent: 30, available: 0, mode: 'quotaCycle', endsAt: resetAt } };
+  const alert = (changes = {}, group = {}) => notification('codex', { ...base, ...group, budget: { ...base.budget, ...changes } });
+  assert.equal(alert().type, 'exhausted');
+  assert.equal(alert({ spent: 30 + 100 / 7 * 0.3 }).amount.toFixed(1), '30.0');
+  assert.equal(alert({ spent: 29, available: 1 }), undefined);
+  assert.equal(alert({ spent: 0, available: 100 / 7 }), undefined);
+  const extra = alert({ spent: 0, available: 150 / 7 });
+  assert.equal(extra.type, 'extra');
+  assert.equal(extra.amount.toFixed(1), '50.0');
+  assert.notEqual(extra.key, alert().key);
+  assert.equal(alert({}, { freshness: 'stale' }), undefined);
+  assert.equal(alert({}, { freshness: 'manual' }).type, 'exhausted');
+  assert.notEqual(alert({}, { id: 'other' }).key, alert().key);
 });

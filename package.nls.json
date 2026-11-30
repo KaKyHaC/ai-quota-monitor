@@ -4,7 +4,7 @@
   "view.summary": "Quotas and daily budget",
   "command.refresh": "Refresh quotas",
   "command.manual": "Enter Antigravity quotas manually",
-  "config.notifications": "Notify when the daily budget is exhausted or a reserve remains at the end of the cycle.",
+  "config.notifications": "Notify when the daily budget is exhausted or extra daily allowance is available.",
   "config.codexPath": "Absolute path to Codex CLI. By default, use the OpenAI extension CLI or PATH.",
   "config.agyPath": "Absolute path to Antigravity CLI. By default, use ~/.gemini/bin/agy or PATH.",
   "config.codexMode": "Codex: automatically detect, always show errors, or disable.",

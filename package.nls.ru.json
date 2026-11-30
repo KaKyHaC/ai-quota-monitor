@@ -4,7 +4,7 @@
   "view.summary": "Квоты и дневной бюджет",
   "command.refresh": "Обновить квоты",
   "command.manual": "Ввести квоты Antigravity вручную",
-  "config.notifications": "Уведомлять об исчерпании дневного бюджета и запасе в конце цикла.",
+  "config.notifications": "Уведомлять об исчерпании дневного бюджета и дополнительном дневном запасе.",
   "config.codexPath": "Абсолютный путь к Codex CLI. По умолчанию используется CLI расширения OpenAI.",
   "config.agyPath": "Абсолютный путь к Antigravity CLI. По умолчанию используется ~/.gemini/bin/agy или PATH.",
   "config.codexMode": "Codex: определять автоматически, всегда показывать ошибки или отключить.",

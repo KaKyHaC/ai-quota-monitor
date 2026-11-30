@@ -4,7 +4,7 @@
   "view.summary": "クォータと日次予算",
   "command.refresh": "クォータを更新",
   "command.manual": "Antigravity クォータを手動で入力",
-  "config.notifications": "日次予算を使い切った場合、またはサイクル終了時に余裕がある場合に通知します。",
+  "config.notifications": "1日の予算を使い切った場合や追加の余裕がある場合に通知します。",
   "config.codexPath": "Codex CLI の絶対パス。既定では OpenAI 拡張機能の CLI または PATH を使用します。",
   "config.agyPath": "Antigravity CLI の絶対パス。既定では ~/.gemini/bin/agy または PATH を使用します。",
   "config.codexMode": "Codex: 自動検出、常にエラーを表示、または無効化します。",

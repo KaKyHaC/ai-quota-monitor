@@ -4,7 +4,7 @@
   "view.summary": "Limity i budżet dzienny",
   "command.refresh": "Odśwież limity",
   "command.manual": "Wprowadź limity Antigravity ręcznie",
-  "config.notifications": "Powiadamiaj po wyczerpaniu budżetu dziennego lub gdy na koniec cyklu pozostała rezerwa.",
+  "config.notifications": "Powiadamiaj o wyczerpaniu dziennego budżetu lub dostępnej dodatkowej rezerwie.",
   "config.codexPath": "Ścieżka bezwzględna do Codex CLI. Domyślnie używane jest CLI rozszerzenia OpenAI lub PATH.",
   "config.agyPath": "Ścieżka bezwzględna do Antigravity CLI. Domyślnie używane jest ~/.gemini/bin/agy lub PATH.",
   "config.codexMode": "Codex: wykryj automatycznie, zawsze pokazuj błędy lub wyłącz.",

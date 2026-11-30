@@ -4,7 +4,7 @@
   "view.summary": "Kotalar ve günlük bütçe",
   "command.refresh": "Kotaları yenile",
   "command.manual": "Antigravity kotalarını elle gir",
-  "config.notifications": "Günlük bütçe tükendiğinde veya döngü sonunda yedek kaldığında bildir.",
+  "config.notifications": "Günlük bütçe tükendiğinde veya ek günlük bütçe olduğunda bildir.",
   "config.codexPath": "Codex CLI için mutlak yol. Varsayılan olarak OpenAI uzantısının CLI aracı veya PATH kullanılır.",
   "config.agyPath": "Antigravity CLI için mutlak yol. Varsayılan olarak ~/.gemini/bin/agy veya PATH kullanılır.",
   "config.codexMode": "Codex: otomatik algıla, hataları her zaman göster veya devre dışı bırak.",

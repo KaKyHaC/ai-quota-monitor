@@ -25,7 +25,7 @@ Built for Antigravity IDE, with an interface available in 15 languages and an in
 - **A daily usage budget** that accounts for unused allowance and overspending.
 - **Compact status bar indicators** for the groups you choose, with a visual card showing quota and reset details on hover; click to open the overview.
 - **Freshness labels** that distinguish automatic, manual, and stale data; click a card’s freshness label to refresh.
-- **Notifications** when your daily budget runs out or a reserve remains near the end of the weekly cycle.
+- **Notifications** when your daily budget runs out or extra daily allowance is available.
 
 Codex and Antigravity are detected through their local CLIs. Unavailable sources are hidden in automatic mode. You can also enter Antigravity quotas manually.
 
@@ -73,7 +73,7 @@ Open the extension's settings to configure:
 | **Language** | Choose automatic or a supported language. Reload the window to apply. Automatic follows the IDE language, falling back to English. |
 | **Day Boundary** | Choose local calendar days (default) or 24-hour quota-cycle days. |
 | **Tooltip Style** | Choose a visual status bar hover card (default) or a text tooltip. |
-| **Notifications** | Enable or disable daily budget and end-of-cycle reserve notifications. |
+| **Notifications** | Enable or disable daily budget exhaustion and extra allowance notifications. |
 
 Card selections in the status bar are remembered between sessions. Command names and settings descriptions follow the IDE's display language even when you select a different language for AI Quotas.
 

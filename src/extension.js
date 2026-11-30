@@ -2,12 +2,13 @@
 
 const vscode = require('vscode');
 const { t } = require('./i18n');
-const { quotaWindow, visibleGroups, notificationKey, DAY } = require('./quota');
+const { quotaWindow, visibleGroups, notification, DAY } = require('./quota');
+const { percent } = require('./presentation');
 const { createProviders, QuotaError, MissingExecutable } = require('./providers');
-const { createView, PROVIDERS, PACE } = require('./view');
+const { createView, PROVIDERS } = require('./view');
 
 const POLL_INTERVAL = 5 * 60 * 1000;
-const STORAGE = { codex: 'codex.snapshot.v1', google: 'google.snapshot.v1', manual: 'google.manual.v1', alerts: 'notifications.v1' };
+const STORAGE = { codex: 'codex.snapshot.v1', google: 'google.snapshot.v1', manual: 'google.manual.v1', alerts: 'notifications.v2' };
 
 function parsePercent(value) {
   return /^\d+(?:[.,]\d+)?$/.test(value.trim()) ? Number(value.trim().replace(',', '.')) : NaN;
@@ -105,18 +106,20 @@ function activate(context) {
       for (const [provider, source] of Object.entries(sources)) {
         if (source.available === false) continue;
         for (const group of visibleGroups(source, now, readMode())) {
-          const key = notificationKey(provider, group);
-          if (!key || shown[key]) continue;
-          shown[key] = now;
+          const alert = notification(provider, group);
+          if (!alert || shown[alert.key]) continue;
+          shown[alert.key] = now;
           const label = group.name === PROVIDERS[provider] ? group.name : `${PROVIDERS[provider]} · ${group.name}`;
-          messages.push([group.budget.pace, `AI Quotas · ${label} · ${PACE[group.budget.pace]}`]);
+          const detail = alert.type === 'extra' ? t('notification.extra', percent(alert.amount)) :
+            alert.amount >= 0.05 ? t('notification.overspent', percent(alert.amount)) : t('notification.exhausted');
+          messages.push([alert.type, `AI Quotas · ${label} · ${detail}`]);
         }
       }
       if (!messages.length) return;
       await storage.update(STORAGE.alerts, shown);
       if (disposed) return;
-      for (const [pace, message] of messages) {
-        if (pace === 'slow') void vscode.window.showWarningMessage(message);
+      for (const [type, message] of messages) {
+        if (type === 'exhausted') void vscode.window.showWarningMessage(message);
         else void vscode.window.showInformationMessage(message);
       }
     } catch {

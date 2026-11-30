@@ -4,7 +4,7 @@
   "view.summary": "配額和每日預算",
   "command.refresh": "重新整理配額",
   "command.manual": "手動輸入 Antigravity 配額",
-  "config.notifications": "每日預算用盡或週期結束時仍有餘量時通知。",
+  "config.notifications": "每日預算用盡或有額外每日額度時通知。",
   "config.codexPath": "Codex CLI 的絕對路徑。預設使用 OpenAI 擴充功能的 CLI 或 PATH。",
   "config.agyPath": "Antigravity CLI 的絕對路徑。預設使用 ~/.gemini/bin/agy 或 PATH。",
   "config.codexMode": "Codex：自動偵測、永遠顯示錯誤或停用。",

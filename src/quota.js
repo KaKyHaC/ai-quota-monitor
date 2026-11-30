@@ -97,12 +97,16 @@ function visibleGroups(source, now, mode = 'calendar') {
   });
 }
 
-function notificationKey(provider, group) {
+function notification(provider, group) {
   const { budget, weekly, freshness } = group;
-  if (!budget || (freshness !== 'live' && freshness !== 'manual') || budget.pace === 'normal') return undefined;
-
-  return JSON.stringify([provider, group.id, weekly.resetAt, budget.pace,
-    budget.pace === 'slow' ? [budget.mode, budget.endsAt] : null]);
+  if (!budget || !weekly?.resetAt || (freshness !== 'live' && freshness !== 'manual')) return undefined;
+  const difference = budget.allowance - budget.spent;
+  const type = difference <= 1e-9 ? 'exhausted' : budget.available > DAILY_SHARE + 1e-9 ? 'extra' : undefined;
+  if (!type) return undefined;
+  const amount = type === 'extra' ? (budget.available / DAILY_SHARE - 1) * 100 : Math.max(0, -difference / DAILY_SHARE * 100);
+  return { type, amount, key: JSON.stringify([provider, group.id, weekly.resetAt, type, budget.mode, budget.endsAt]) };
 }
 
-module.exports = { DAY, HOUR, WEEK, DAILY_SHARE, quotaWindow, cycleSegments, dailyBudget, planBars, isFresh, visibleGroups, notificationKey };
+function notificationKey(provider, group) { return notification(provider, group)?.key; }
+
+module.exports = { DAY, HOUR, WEEK, DAILY_SHARE, quotaWindow, cycleSegments, dailyBudget, planBars, isFresh, visibleGroups, notification, notificationKey };

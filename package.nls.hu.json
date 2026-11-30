@@ -4,7 +4,7 @@
   "view.summary": "Kvóták és napi keret",
   "command.refresh": "Kvóták frissítése",
   "command.manual": "Antigravity-kvóták kézi megadása",
-  "config.notifications": "Értesítés, ha a napi keret elfogyott, vagy a ciklus végén tartalék maradt.",
+  "config.notifications": "Értesítés, ha a napi keret elfogyott vagy további napi keret áll rendelkezésre.",
   "config.codexPath": "A Codex CLI abszolút elérési útja. Alapértelmezés szerint az OpenAI-bővítmény CLI-je vagy a PATH használatos.",
   "config.agyPath": "Az Antigravity CLI abszolút elérési útja. Alapértelmezés szerint a ~/.gemini/bin/agy vagy a PATH használatos.",
   "config.codexMode": "Codex: automatikus észlelés, hibák állandó megjelenítése vagy letiltás.",

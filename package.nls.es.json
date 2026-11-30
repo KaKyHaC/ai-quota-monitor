@@ -4,7 +4,7 @@
   "view.summary": "Cuotas y presupuesto diario",
   "command.refresh": "Actualizar cuotas",
   "command.manual": "Introducir cuotas de Antigravity manualmente",
-  "config.notifications": "Notificar cuando se agote el presupuesto diario o quede una reserva al final del ciclo.",
+  "config.notifications": "Notificar cuando se agote el presupuesto diario o haya reserva diaria adicional.",
   "config.codexPath": "Ruta absoluta a la CLI de Codex. Por defecto se usa la CLI de la extensión OpenAI o PATH.",
   "config.agyPath": "Ruta absoluta a la CLI de Antigravity. Por defecto se usa ~/.gemini/bin/agy o PATH.",
   "config.codexMode": "Codex: detectar automáticamente, mostrar siempre los errores o desactivar.",

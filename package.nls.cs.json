@@ -4,7 +4,7 @@
   "view.summary": "Kvóty a denní rozpočet",
   "command.refresh": "Obnovit kvóty",
   "command.manual": "Zadat kvóty Antigravity ručně",
-  "config.notifications": "Upozornit při vyčerpání denního rozpočtu nebo pokud na konci cyklu zbývá rezerva.",
+  "config.notifications": "Upozornit při vyčerpání denního rozpočtu nebo dostupné denní rezervě.",
   "config.codexPath": "Absolutní cesta k Codex CLI. Ve výchozím nastavení se použije CLI rozšíření OpenAI nebo PATH.",
   "config.agyPath": "Absolutní cesta k Antigravity CLI. Ve výchozím nastavení se použije ~/.gemini/bin/agy nebo PATH.",
   "config.codexMode": "Codex: automaticky zjistit, vždy zobrazovat chyby nebo zakázat.",
