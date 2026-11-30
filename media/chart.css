@@ -123,10 +123,10 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .bar-weekday { white-space: nowrap; }
 .bar-track { width: 7px; height: 36px; display: flex; align-items: end; }
 .bar-fill { width: 100%; }
-.daily-number { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; white-space: nowrap; }
+.daily-number { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; min-width: 0; white-space: nowrap; }
 .daily-primary, .daily-extra-group { display: inline-flex; flex: 0 0 auto; align-items: baseline; gap: 4px; }
 .daily-primary strong { font-size: 16px; }
-.daily-extra { font-size: 14px; }
+.daily-extra { font-size: 13px; }
 .daily-number .metric-label { font-size: 10px; }
 .daily-separator { color: var(--muted); margin-right: 2px; }
 .daily-number.compact { gap: 3px; }

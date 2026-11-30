@@ -181,7 +181,7 @@ function createView(context, readSources, readMode = () => 'calendar', readToolt
     const brandIcons = Object.fromEntries(['codex', 'openai', 'gemini', 'claude'].map((name) =>
       [name, webview.asWebviewUri(vscode.Uri.joinPath(media, 'brands', `${name}.svg`))]));
     const html = chartHtml(groups, {
-      stylesheet: `${webview.asWebviewUri(vscode.Uri.joinPath(media, 'chart.css'))}?v=046-daily2`,
+      stylesheet: `${webview.asWebviewUri(vscode.Uri.joinPath(media, 'chart.css'))}?v=046-daily3`,
       script: `${webview.asWebviewUri(vscode.Uri.joinPath(media, 'chart.js'))}?v=046-daily2`,
       now,
       brandIcons,
