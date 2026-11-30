@@ -84,9 +84,11 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(76px, auto);
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
 }
 .daily-column, .day-plan, .five-window { min-width: 0; }
+.daily-column { display: flex; flex-direction: column; }
+.day-plan { flex: 1 1 auto; }
 .daily-summary { margin-top: 10px; width: 100%; max-width: calc(var(--day-count, 7) * 28px); }
 .five-reset { margin-top: 4px; text-align: center; }
 .bars {
@@ -95,6 +97,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
   gap: 2px;
   width: 100%;
   max-width: calc(var(--day-count, 7) * 28px);
+  height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -102,7 +105,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .column {
   position: relative;
   display: grid;
-  grid-template-rows: 14px 42px auto;
+  grid-template-rows: 14px minmax(42px, 1fr) 14px;
   justify-items: center;
   align-items: end;
   gap: 5px;
@@ -121,7 +124,8 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
   content: "";
 }
 .bar-weekday { white-space: nowrap; }
-.bar-track { width: 7px; height: 36px; display: flex; align-items: end; }
+.bar-slot { position: relative; align-self: stretch; width: 7px; margin-top: 6px; }
+.bar-track { position: absolute; width: 100%; display: flex; align-items: end; }
 .bar-fill { width: 100%; }
 .daily-number { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; min-width: 0; white-space: nowrap; }
 .daily-primary, .daily-extra-group { display: inline-flex; flex: 0 0 auto; align-items: baseline; gap: 4px; }
@@ -177,5 +181,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .status-toggle input { position: absolute; opacity: 0; }
 .status-toggle:has(input:checked) { color: var(--vscode-foreground); background: var(--vscode-toolbar-hoverBackground); }
 .status-toggle:has(input:focus-visible) { outline: 1px solid var(--vscode-focusBorder); }
+.pin-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.status-toggle:has(input:checked) .pin-icon { fill: currentColor; }
 .ring span { font-size: 16px; }
 .daily-primary strong { font-size: 15px; }

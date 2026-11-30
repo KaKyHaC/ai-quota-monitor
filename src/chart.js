@@ -74,8 +74,8 @@ function dayPlan(group) {
     const valueText = t('cycle.barFraction', percent(value));
     return `<li class="column${bar.current ? ' current' : ''}" title="${escape(`${label} · ${valueText}`)}">
       <span class="bar-weekday" aria-hidden="true">${bar.start === undefined ? '' : escape([...graphemes.segment(weekday.format(bar.start))].slice(0, 2).map(part => part.segment).join(''))}</span>
-      <div class="bar-track tone-${bar.current ? 'day' : 'week'}" style="height:${bar.height * 36}px; margin-bottom:${(1 - bar.offset - bar.height) * 36}px"
-        ${progressAttributes(value, escape(label), escape(valueText))}><div class="bar-fill" style="height:${value}%"></div></div>
+      <div class="bar-slot"><div class="bar-track tone-${bar.current ? 'day' : 'week'}" style="height:${bar.height * 100}%; bottom:${(1 - bar.offset - bar.height) * 100}%"
+        ${progressAttributes(value, escape(label), escape(valueText))}><div class="bar-fill" style="height:${value}%"></div></div></div>
       <span aria-hidden="true">${bar.start === undefined ? bar.day : escape(dayOfMonth.format(bar.start))}</span>
     </li>`;
   });
@@ -113,8 +113,10 @@ function chartCard(provider, group, selected, now, brandIcons) {
     `<div class="week-track tone-week" ${progressAttributes(week, t('quota.week'))}>
       <div class="week-fill" style="width:${week}%"></div></div>`;
   const label = group.name === PROVIDERS[provider] ? group.name : `${PROVIDERS[provider]} · ${group.name}`;
+  const elapsed = age(now - group.observedAt);
+  const compactElapsed = locale === 'en' ? elapsed.replace(/\bmin\b/g, 'm') : elapsed;
   const freshness = group.freshness === 'live' ?
-    `<span class="refresh-icon" aria-hidden="true">↻</span> ${noWrap(t('common.ago', age(now - group.observedAt)))}` :
+    `<span class="refresh-icon" aria-hidden="true">↻</span> ${noWrap(t('common.ago', compactElapsed))}` :
     FRESHNESS[group.freshness];
   return `<article class="card" style="${toneStyle}" aria-label="${escape(label)}">
     <div class="card-header"><h3 title="${escape(label)}">${providerIcon(provider, group, brandIcons)}<span>${escape(group.name)}</span></h3>
@@ -122,7 +124,7 @@ function chartCard(provider, group, selected, now, brandIcons) {
       <label class="status-toggle" title="${t('status.show')}">
         <input type="checkbox" data-provider="${escape(provider)}" data-group="${escape(group.id)}" ${selected ? 'checked' : ''}
           aria-label="${escape(t('status.showGroup', label))}">
-        <span aria-hidden="true">◆</span>
+        <svg class="pin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 3 21 8l-2 1-2 5 1 3-3 1-3-3-6 6-1-1 6-6-3-3 1-3 3 1 5-2z"/></svg>
       </label>
 </div></div>
     <div class="week">

@@ -2,7 +2,7 @@
   "name": "ai-quota-monitor",
   "displayName": "AI Quotas: Codex & Antigravity",
   "description": "%extension.description%",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "publisher": "kakyhac",
   "engines": {
     "vscode": "^1.90.0"
