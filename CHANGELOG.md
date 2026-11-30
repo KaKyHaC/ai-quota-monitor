@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- Show the weekly quota reset time next to the cycle day on sidebar cards.
+
 ## 0.5.1
 
 - Refresh the README with focused screenshots of sidebar cards, overspending, status bar hover details and shared quotas.
