@@ -73,16 +73,8 @@ function statusTooltip(label, source, group, now) {
     md.appendMarkdown(`![${label.replace(/[\[\]\\]/g, '\\$&')}](${uri})\n\n`);
     if (group.budget) { text(PACE[group.budget.pace]); md.appendMarkdown('\n\n'); }
     if (source.error) { warning(source.error); md.appendMarkdown('\n\n'); }
-    text(`${FRESHNESS[group.freshness]} · ${t('time.dateAndAge', dateTime.format(group.observedAt), age(now - group.observedAt))}`);
-    md.appendMarkdown('\n\n');
-    const words = t('status.helpShort').split(/\s+/);
-    let width = 0;
-    for (const word of words) {
-      if (width && width + word.length + 1 > 38) { line(); width = 0; }
-      if (width) { text(' '); width++; }
-      text(word); width += word.length;
-    }
-    line(); text(t('status.openOverview'));
+    const freshness = `${FRESHNESS[group.freshness]} · ${t('common.ago', age(now - group.observedAt))}`;
+    if (group.freshness.includes('stale')) warning(freshness); else text(freshness);
     return md;
   }
   bold(label);

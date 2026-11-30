@@ -41,6 +41,16 @@ function percent(value) {
   return value === undefined ? '—' : `${number.format(value)}%`;
 }
 
+function dailySummary(budget) {
+  const daily = budget ? budget.available / DAILY_SHARE * 100 : undefined;
+  const deficit = budget && Number.isFinite(budget.allowance) && Number.isFinite(budget.spent) ?
+    Math.min(0, (budget.allowance - budget.spent) / DAILY_SHARE * 100) : 0;
+  const dailyPart = daily === undefined ? undefined : Math.min(100, daily);
+  const extra = deficit < 0 ? deficit : Math.max(0, (daily ?? 0) - 100);
+  const extraText = Math.abs(extra) >= 0.05 ? `${extra < 0 ? '−' : '+'}${percent(Math.abs(extra))}` : '';
+  return { daily, dailyPart, extra, extraText };
+}
+
 function notificationMessage(provider, group, alert) {
   const label = group.name === PROVIDERS[provider] ? group.name : `${PROVIDERS[provider]} · ${group.name}`;
   const detail = alert.type === 'extra' ? t('notification.extra', percent(alert.amount)) :
@@ -106,5 +116,5 @@ function ringIcon(value) {
 
 module.exports = {
   PROVIDERS, PROVIDER_ICONS, PACE, FRESHNESS, number, dateTime, age, percent, notificationMessage, windowDetails,
-  isCurrent, quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon, groupIcon, statusProviderIcons
+  dailySummary, isCurrent, quotaLevels, highestQuotaLevel, icon, planIcons, ringIcon, groupIcon, statusProviderIcons
 };

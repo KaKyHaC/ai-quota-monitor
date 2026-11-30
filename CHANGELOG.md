@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Refresh the status bar hover card with a compact layout, gradual colors and the same daily allowance and extra as the sidebar.
+
 ## 0.5.2
 
 - Show the weekly quota reset time next to the cycle day on sidebar cards.

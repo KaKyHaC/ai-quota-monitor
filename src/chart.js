@@ -2,8 +2,8 @@
 
 const { t, locale } = require('./i18n');
 const { contributes: { icons } } = require('../package.json');
-const { DAILY_SHARE, planBars } = require('./quota');
-const { PROVIDERS, FRESHNESS, dateTime, age, percent, isCurrent, groupIcon } = require('./presentation');
+const { planBars } = require('./quota');
+const { PROVIDERS, FRESHNESS, dateTime, age, percent, isCurrent, groupIcon, dailySummary } = require('./presentation');
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -94,12 +94,7 @@ function resetText(window, now) {
 
 function chartCard(provider, group, selected, now, brandIcons) {
   const budget = group.budget;
-  const daily = budget ? budget.available / DAILY_SHARE * 100 : undefined;
-  const deficit = budget && Number.isFinite(budget.allowance) && Number.isFinite(budget.spent) ?
-    Math.min(0, (budget.allowance - budget.spent) / DAILY_SHARE * 100) : 0;
-  const dailyPart = daily === undefined ? undefined : Math.min(100, daily);
-  const extra = deficit < 0 ? deficit : Math.max(0, (daily ?? 0) - 100);
-  const extraText = Math.abs(extra) >= 0.05 ? `${extra < 0 ? '−' : '+'}${percent(Math.abs(extra))}` : '';
+  const { daily, dailyPart, extra, extraText } = dailySummary(budget);
   const dailyDescription = extraText ? t('budget.dailyWithExtra', percent(dailyPart), extraText) : t('budget.dailyOnly', percent(dailyPart));
   const fresh = isCurrent(group);
   const tones = {
