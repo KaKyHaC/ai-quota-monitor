@@ -124,7 +124,7 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .bar-track { width: 7px; height: 36px; display: flex; align-items: end; }
 .bar-fill { width: 100%; }
 .daily-number { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; white-space: nowrap; }
-.daily-primary, .daily-extra-group { display: inline-flex; align-items: baseline; gap: 4px; }
+.daily-primary, .daily-extra-group { display: inline-flex; flex: 0 0 auto; align-items: baseline; gap: 4px; }
 .daily-primary strong { font-size: 16px; }
 .daily-extra { font-size: 14px; }
 .daily-number .metric-label { font-size: 10px; }
@@ -134,8 +134,8 @@ strong { font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
 .daily-number.compact .daily-separator { margin-right: 0; }
 .daily-number.hide-extra-label .extra-label { display: none; }
 .daily-number.wrap { flex-wrap: wrap; justify-content: flex-start; }
-.daily-extra.positive { color: var(--vscode-charts-green); }
-.daily-extra.negative { color: var(--vscode-charts-red); }
+.daily-extra.positive { color: color-mix(in srgb, var(--vscode-charts-green) 65%, var(--muted)); }
+.daily-extra.negative { color: color-mix(in srgb, var(--vscode-charts-red) 65%, var(--muted)); }
 .daily-extra.neutral { color: var(--muted); }
 .daily-summary .reset { display: flex; flex-wrap: wrap; gap: 0 4px; }
 .circular-progress, .five-window { display: grid; justify-items: center; gap: 4px; }
