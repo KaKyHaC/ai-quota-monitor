@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4
+
+- Calculate the daily allowance percentage, color tone and notifications against each day’s actual share on partial calendar days.
+
 ## 0.5.3
 
 - Refresh the status bar hover card with a compact layout, gradual colors and the same daily allowance and extra as the sidebar.
