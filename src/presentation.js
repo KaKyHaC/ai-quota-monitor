@@ -42,9 +42,10 @@ function percent(value) {
 }
 
 function dailySummary(budget) {
-  const daily = budget ? budget.available / DAILY_SHARE * 100 : undefined;
+  const share = budget?.share ?? DAILY_SHARE;
+  const daily = budget ? budget.available / share * 100 : undefined;
   const deficit = budget && Number.isFinite(budget.allowance) && Number.isFinite(budget.spent) ?
-    Math.min(0, (budget.allowance - budget.spent) / DAILY_SHARE * 100) : 0;
+    Math.min(0, (budget.allowance - budget.spent) / share * 100) : 0;
   const dailyPart = daily === undefined ? undefined : Math.min(100, daily);
   const extra = deficit < 0 ? deficit : Math.max(0, (daily ?? 0) - 100);
   const extraText = Math.abs(extra) >= 0.05 ? `${extra < 0 ? '−' : '+'}${percent(Math.abs(extra))}` : '';
@@ -78,7 +79,7 @@ function percentLevel(value) {
 function dailyLevel(budget) {
   if (!budget) return 'neutral';
   if (budget.pace === 'slow' || budget.available <= 0) return 'red';
-  return budget.available < DAILY_SHARE / 4 ? 'yellow' : 'green';
+  return budget.available < (budget.share ?? DAILY_SHARE) / 4 ? 'yellow' : 'green';
 }
 
 function quotaLevels(group) {

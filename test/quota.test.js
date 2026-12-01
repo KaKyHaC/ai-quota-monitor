@@ -215,4 +215,10 @@ test('notifications distinguish exhausted and extra boundaries and freshness', (
   assert.equal(alert({}, { freshness: 'stale' }), undefined);
   assert.equal(alert({}, { freshness: 'manual' }).type, 'exhausted');
   assert.notEqual(alert({}, { id: 'other' }).key, alert().key);
+
+  const partial = { id: 'codex', weekly: weekly(100), freshness: 'live',
+    budget: { share: 50 / 7, allowance: 50 / 7, spent: 0, available: 50 / 7, mode: 'calendar', endsAt: resetAt } };
+  assert.equal(notification('codex', partial), undefined);
+  assert.equal(notification('codex', { ...partial, budget: { ...partial.budget, available: 75 / 7 } }).amount.toFixed(1), '50.0');
+  assert.equal(notification('codex', { ...partial, budget: { ...partial.budget, available: 0, spent: 75 / 7 } }).amount.toFixed(1), '50.0');
 });

@@ -42,11 +42,12 @@ function dailyBudget(weekly, now, mode = 'calendar') {
   const index = segments.findIndex((segment) => now < segment.end);
   const day = index + 1;
   const spent = 100 - weekly.remaining;
+  const share = (segments[index].end - segments[index].start) / WEEK * 100;
   const allowance = (segments[index].end - (weekly.resetAt - WEEK)) / WEEK * 100;
   const available = Math.max(0, Math.min(weekly.remaining, allowance - spent));
   const pace = allowance - spent <= 1e-9 ? 'slow' :
     segments.length - day <= 1 && available + 1e-9 >= 2 * DAILY_SHARE ? 'reserve' : 'normal';
-  return { day, days: segments.length, spent, allowance, available, pace, endsAt: segments[index].end, mode };
+  return { day, days: segments.length, share, spent, allowance, available, pace, endsAt: segments[index].end, mode };
 }
 
 function planBars(group) {
@@ -100,10 +101,11 @@ function visibleGroups(source, now, mode = 'calendar') {
 function notification(provider, group) {
   const { budget, weekly, freshness } = group;
   if (!budget || !weekly?.resetAt || (freshness !== 'live' && freshness !== 'manual')) return undefined;
+  const share = budget.share ?? DAILY_SHARE;
   const difference = budget.allowance - budget.spent;
-  const type = difference <= 1e-9 ? 'exhausted' : budget.available > DAILY_SHARE + 1e-9 ? 'extra' : undefined;
+  const type = difference <= 1e-9 ? 'exhausted' : budget.available > share + 1e-9 ? 'extra' : undefined;
   if (!type) return undefined;
-  const amount = type === 'extra' ? (budget.available / DAILY_SHARE - 1) * 100 : Math.max(0, -difference / DAILY_SHARE * 100);
+  const amount = type === 'extra' ? (budget.available / share - 1) * 100 : Math.max(0, -difference / share * 100);
   return { type, amount, key: JSON.stringify([provider, group.id, weekly.resetAt, type, budget.mode, budget.endsAt]) };
 }
 

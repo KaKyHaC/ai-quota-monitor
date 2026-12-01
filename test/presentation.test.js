@@ -180,6 +180,8 @@ test('calendar cards display partial first and last days and quota-cycle cards h
   assert.match(calendar, /--day-count:8/);
   assert.match(calendar, /style="height:50%; bottom:0%"/);
   assert.match(calendar, /style="height:50%; bottom:50%"/);
+  assert.match(calendar, /class="daily-primary"[^>]*><strong[^>]*>100%<\/strong>/);
+  assert.doesNotMatch(calendar, /daily-extra/);
   assert.equal((calendar.match(/class="column(?: current)?"/g) ?? []).length, 8);
   const cycle = render('quotaCycle');
   assert.match(cycle, /--day-count:7/);
